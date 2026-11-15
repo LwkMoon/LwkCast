@@ -1,0 +1,18 @@
+:root{--bg:#07080f;--fg:#efe8da;--mut:#8a8d99;--gold:#b89b5e;color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#v{position:fixed;right:12px;bottom:12px;width:min(190px,28vw);aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);opacity:.92;filter:grayscale(.4) brightness(.8);display:none;border-radius:4px}
+#v.big{width:min(400px,60vw);right:auto;left:50%;bottom:5%;transform:translateX(-50%) scaleX(-1)}
+#m{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,8,15,.86);text-align:center;padding:20px;box-sizing:border-box}
+h1{font:400 clamp(44px,9vw,84px)/1 Georgia,serif;letter-spacing:.08em;margin:0;color:var(--fg)}
+.s{color:var(--gold);font-family:Georgia,serif;font-style:italic;margin:0 0 8px}
+button{background:transparent;color:var(--fg);border:1px solid var(--gold);padding:10px 22px;font:inherit;cursor:pointer;letter-spacing:.06em}
+button:hover,button.on{background:rgba(184,155,94,.22)}
+small{color:var(--mut);max-width:440px;line-height:1.4}
+#L{display:grid;grid-template-columns:auto auto;gap:2px 18px;text-align:left;font-size:13px;color:var(--mut)}
+#pb{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;display:none;gap:6px;flex-wrap:wrap;justify-content:center}
+#pb button{padding:6px 12px;font-size:13px}
+
+#gr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(7,8,15,.94);text-align:center;padding:20px;overflow:auto}
+.gt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.gt img{width:52px;height:52px;border:1px solid transparent;cursor:pointer;opacity:.55}.gt img.on{opacity:1;border-color:var(--gold)}
+#gr p{margin:2px;max-width:460px}.st{color:var(--mut)}h2{font:400 34px Georgia,serif;margin:4px}h3{font:400 18px Georgia,serif;margin:10px 0 0}button:disabled{opacity:.35;cursor:default}

@@ -1,0 +1,1 @@
+{"name":"lwkcast","version":"0.2.0","private":true,"scripts":{"start":"npx serve -l 5173 .","vendor":"sh scripts/fetch-vendor.sh"}}

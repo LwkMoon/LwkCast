@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LwkCast</title><link rel="stylesheet" href="css/style.css"></head><body>
+<video id="v" playsinline muted></video><canvas id="c"></canvas>
+<div id="gr"></div><div id="pb"></div>
+<div id="m"><h1>LwkCast</h1><p class="s">Draw the magic. Your drawing is the spell.</p><div id="r"></div>
+<button id="b1">Rift Defense</button><button id="b2">Practice Chamber</button><button id="gb">Grimoire</button>
+<div><button id="im" class="on">Mouse / Touch</button> <button id="ic">Webcam (pinch to draw)</button> <button id="cal">Calibrate</button></div>
+<label class="s">Volume <input id="vol" type="range" min="0" max="100" value="60"></label><div id="L"></div>
+<small>Your camera is used for real-time hand tracking. Video is processed on your device and is never uploaded. Camera is optional and only starts when you press Webcam.</small></div>
+<script src="js/core.js"></script>
+<script src="js/recognizer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/input.js"></script>
+<script src="js/webcam.js"></script>
+<script src="js/calibration.js"></script>
+<script src="js/grimoire.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
