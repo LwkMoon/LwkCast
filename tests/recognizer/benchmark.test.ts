@@ -12,7 +12,8 @@ describe('recognition benchmark (held-out seed 9001)', () => {
   const clean = runBenchmark(9001, 'clean', PER, 40);
   const normal = runBenchmark(9001, 'normal', PER, 40);
   const sloppy = runBenchmark(9001, 'sloppy', PER, 40);
-  if (process.env.SIGIL_VERBOSE) console.log([clean, normal, sloppy].map(formatReport).join('\n\n'));
+  const verbose = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.SIGIL_VERBOSE;
+  if (verbose) console.log([clean, normal, sloppy].map(formatReport).join('\n\n'));
 
   it('clean and deliberate drawings are classified correctly at least 95% of the time (target: 90%)', () => {
     expect(clean.accuracy).toBeGreaterThanOrEqual(0.95);

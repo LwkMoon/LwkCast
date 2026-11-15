@@ -20,7 +20,6 @@ function dense(poly: Array<[number, number]>, per = 30): Array<[number, number]>
   out.push(poly[poly.length - 1]!);
   return out;
 }
-const scale = (p: Array<[number, number]>, s: number, ox: number, oy: number): Array<[number, number]> => p.map(([x, y]) => [ox + x * s, oy + y * s]);
 const rotate = (p: Array<[number, number]>, deg: number): Array<[number, number]> => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return p.map(([x, y]) => [0.5 + (x - 0.5) * c - (y - 0.5) * s, 0.5 + (x - 0.5) * s + (y - 0.5) * c]); };
 
 const TRI: Array<[number, number]> = [[0.5, 0.1], [0.9, 0.85], [0.1, 0.85], [0.5, 0.1]];
