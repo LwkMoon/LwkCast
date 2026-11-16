@@ -67,5 +67,7 @@ export interface InputAdapter {
   start(): Promise<void>;
   stop(): void;
   getTrackingStatus(): TrackingStatus;
+  /** Latest cursor position for rendering; read once per frame (never drives React state). */
+  getCursor(): CursorSample;
   setHandlers(h: InputHandlers): void;
 }

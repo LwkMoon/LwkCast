@@ -4,3 +4,6 @@ test-results
 playwright-report
 .vercel
 *.log
+public/mediapipe
+public/models
+node_modules/.offline-tests

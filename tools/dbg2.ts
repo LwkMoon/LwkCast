@@ -1,0 +1,11 @@
+import { InputManager } from '../src/input/InputManager';
+import { MouseInput } from '../src/input/MouseInput';
+import { generate, makeRng } from '../tests/recognizer/synthetic';
+import { FakeTarget } from '../tests/input/helpers';
+const s = generate('cinder', makeRng(404), { noise: 'normal', source: 'webcam', hz: 30 });
+const t = new FakeTarget({ left: 0, top: 0, width: s.viewport.width, height: s.viewport.height });
+const mgr = new InputManager(() => s.viewport); mgr.register(new MouseInput(t)); let out: unknown = null; mgr.onStroke((x) => (out = x));
+await mgr.start('mouse');
+const ev = (p: typeof s.points[number]) => ({ pointerType: 'mouse', clientX: p.x * s.viewport.width, clientY: p.y * s.viewport.height, timeStamp: p.t });
+t.fire('pointerdown', ev(s.points[0]!)); for (const p of s.points.slice(1)) t.fire('pointermove', ev(p)); t.fire('pointerup', { pointerType: 'mouse' });
+console.log('stroke?', out !== null, 'in progress', mgr.strokeInProgress !== null, 'mode', mgr.mode, 'status', mgr.getTrackingStatus().state);

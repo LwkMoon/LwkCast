@@ -10,3 +10,4 @@ declare module 'vitest' {
   export const afterAll: (fn: () => void | Promise<void>) => void;
   export const vi: { fn: <T extends (...a: any[]) => any>(impl?: T) => T & { mock: { calls: any[][] } } };
 }
+declare module '@mediapipe/tasks-vision' { const x: unknown; export = x; }
