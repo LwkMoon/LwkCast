@@ -3,6 +3,8 @@ import type { SpellId } from './spells';
 /** All tunable numbers in one place. Distances are in arena units (arena height = 1), times in seconds. */
 export const MANA = { max: 100, regenPerSecond: 8 } as const;
 export const CAST_RECOVERY = 0.45; // shared recovery after any accepted cast
+/** Charge time between an accepted cast and the bolt leaving: the magic circle forms during it. Uniform for every spell. */
+export const CAST_WINDUP = 0.3;
 export const WARD_MAX = 3;
 export const WARD_Y = 0.86; // enemies reaching this y strike the ward
 export const SPAWN_Y = 0.1;

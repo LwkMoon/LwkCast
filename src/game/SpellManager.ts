@@ -1,4 +1,4 @@
-import { CAST_RECOVERY, SCORING, SPELL_BALANCE, WARDEN, powerFromQuality, spellCost } from '@/config/balance';
+import { CAST_RECOVERY, CAST_WINDUP, SCORING, SPELL_BALANCE, WARDEN, powerFromQuality, spellCost } from '@/config/balance';
 import { SPELLS } from '@/config/spells';
 import { isElementalSpell } from './combat';
 import { aliveEnemies, cancelHostiles, damageEnemy, interruptChanneler, knockbackEnemy, slowEnemy, staggerEnemy, stripShield } from './EnemyManager';
@@ -81,7 +81,7 @@ export function castSpell(sim: Sim, state: SpellState, req: CastRequest, active:
     const b = SPELL_BALANCE[req.spell];
     sim.bolts.push({
       id: sim.nextId(), spell: req.spell, quality, power, targetId: target.id,
-      fromX: 0.5, fromY: 0.9, toX: target.x, toY: target.y, t: 0, duration: b.travel,
+      fromX: req.aim?.x ?? 0.5, fromY: req.aim?.y ?? 0.9, toX: target.x, toY: target.y, t: -CAST_WINDUP, duration: b.travel,
     });
   } else {
     resolveNull(sim, aim);
@@ -119,7 +119,7 @@ export function updateBolts(sim: Sim, dt: number): void {
     const target = sim.enemies.find((e) => e.id === bolt.targetId);
     if (target && !target.dead) { bolt.toX = target.x; bolt.toY = target.y; }
     bolt.t += dt;
-    if (bolt.t < bolt.duration) continue;
+    if (bolt.t < bolt.duration) continue; // negative t = still charging inside the magic circle
     sim.bolts.splice(i, 1);
     resolveBolt(sim, bolt, target && !target.dead ? target : null);
   }

@@ -97,7 +97,8 @@ export class GameEngine implements Sim {
   }
 
   spawn(kind: EnemyKind, x: number, opts: { weakness?: DamageElement; tier?: number } = {}): Enemy {
-    const e = createEnemy({ id: this.nextId(), kind, x, weakness: opts.weakness ?? this.nextWeakness(), wave: Math.max(1, this.wave), time: this.time, tier: opts.tier });
+    const guided = this.tutorial && this.wave <= 1; // the guided first Hollow is always fire-weak: the hint says "draw a triangle"
+    const e = createEnemy({ id: this.nextId(), kind, x, weakness: opts.weakness ?? (guided ? 'fire' : this.nextWeakness()), wave: Math.max(1, this.wave), time: this.time, tier: opts.tier });
     this.enemies.push(e);
     this.emit({ type: 'enemy-spawn', enemyId: e.id, kind });
     if (e.boss) this.emit({ type: 'boss-intro', enemyId: e.id, tier: e.boss.tier });

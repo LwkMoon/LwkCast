@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAST_RECOVERY, CHANNELER, ENEMY_BALANCE, SPELL_BALANCE, WARD_Y, spellCost } from '@/config/balance';
+import { CAST_RECOVERY, CAST_WINDUP, CHANNELER, ENEMY_BALANCE, SPELL_BALANCE, WARD_Y, spellCost } from '@/config/balance';
 import { DAMAGE_ELEMENTS, SPELL_FOR_ELEMENT } from '@/config/spells';
 import { GameEngine, STEP, mulberry32 } from '@/game/GameEngine';
 import { composeWave, isBossWave, bossTier } from '@/game/WaveManager';
@@ -55,7 +55,7 @@ describe('casting: a rejected cast never counts', () => {
   });
   it('a failed cast does not extend or reset the combo', () => {
     const { g } = makeEngine(); quiet(g); put(g, 'hollow', 'fire', 0.5, 0.2); g.cast({ spell: 'cinder', quality: 90 });
-    run(g, 0.6); g.mana.value = 5; const chain = g.combo.chain; g.cast({ spell: 'gale', quality: 90 });
+    run(g, 0.6 + CAST_WINDUP); g.mana.value = 5; const chain = g.combo.chain; g.cast({ spell: 'gale', quality: 90 });
     expect(g.combo.chain).toBe(chain);
   });
 });
@@ -69,7 +69,7 @@ describe('mana regeneration', () => {
 describe('combat resolution', () => {
   it('a weakness hit from a good cast defeats a Hollow and scores weakness + accuracy bonuses', () => {
     const { g, events } = makeEngine(); quiet(g); const e = put(g, 'hollow', 'fire');
-    g.cast({ spell: 'cinder', quality: 100 }); run(g, SPELL_BALANCE.cinder.travel + 0.1);
+    g.cast({ spell: 'cinder', quality: 100 }); run(g, SPELL_BALANCE.cinder.travel + CAST_WINDUP + 0.1);
     const hit = of(events, 'hit')[0]!;
     expect(hit.effectiveness).toBe('effective'); expect(hit.kill).toBe(true); expect(e.dead || !g.enemies.includes(e)).toBe(true);
     // 100 base × ×1 combo × 1.25 (quality ≥95) + 40 finisher bonus
@@ -84,23 +84,23 @@ describe('combat resolution', () => {
     expect(dmgFor(100)).toBeGreaterThan(dmgFor(56));
   });
   it('Gale knocks the target back up the field', () => {
-    const { g } = makeEngine(); quiet(g); const e = put(g, 'hollow', 'fire', 0.5, 0.5); g.cast({ spell: 'gale', quality: 80 }); run(g, 0.3);
+    const { g } = makeEngine(); quiet(g); const e = put(g, 'hollow', 'fire', 0.5, 0.5); g.cast({ spell: 'gale', quality: 80 }); run(g, 0.3 + CAST_WINDUP);
     expect(e.y).toBeLessThan(0.45);
   });
   it('Undertow slows the target and enemies near it, not distant ones', () => {
     const { g } = makeEngine(); quiet(g); const a = put(g, 'hollow', 'fire', 0.5, 0.3); const near = put(g, 'hollow', 'fire', 0.55, 0.3); const far = put(g, 'hollow', 'fire', 0.95, 0.12);
-    g.cast({ spell: 'undertow', quality: 90, aim: { x: 0.5, y: 0.3 } }); run(g, 0.6);
+    g.cast({ spell: 'undertow', quality: 90, aim: { x: 0.5, y: 0.3 } }); run(g, 0.6 + CAST_WINDUP);
     expect(a.slowFactor).toBeLessThan(1); expect(near.slowFactor).toBeLessThan(1); expect(far.slowFactor).toBe(1);
     const y0 = a.y; const y1 = far.y; run(g, 1); expect(a.y - y0).toBeLessThan((far.y - y1) * 0.8);
   });
   it('Cinder splashes onto neighbours', () => {
     const { g } = makeEngine(); quiet(g); const a = put(g, 'hollow', 'fire', 0.5, 0.4); const n = put(g, 'hollow', 'water', 0.55, 0.4); const far = put(g, 'hollow', 'water', 0.95, 0.1);
-    g.cast({ spell: 'cinder', quality: 90, aim: { x: 0.5, y: 0.4 } }); run(g, 0.6);
+    g.cast({ spell: 'cinder', quality: 90, aim: { x: 0.5, y: 0.4 } }); run(g, 0.6 + CAST_WINDUP);
     expect(n.hp).toBeLessThan(n.maxHp); expect(far.hp).toBe(far.maxHp); expect(a.dead || a.hp < a.maxHp).toBe(true);
   });
   it('Arcflash arcs to a second enemy', () => {
     const { g } = makeEngine(); quiet(g); put(g, 'hollow', 'fire', 0.4, 0.4); const b = put(g, 'hollow', 'fire', 0.55, 0.4);
-    g.cast({ spell: 'arcflash', quality: 90, aim: { x: 0.4, y: 0.4 } }); run(g, 0.3);
+    g.cast({ spell: 'arcflash', quality: 90, aim: { x: 0.4, y: 0.4 } }); run(g, 0.3 + CAST_WINDUP);
     expect(b.hp).toBeLessThan(b.maxHp);
   });
   it('aim picks the enemy you drew over; with no aim it takes the most advanced one', () => {
@@ -168,11 +168,11 @@ describe('Channeler and Null', () => {
     const { g, events, c } = channeling(); run(g, 0.5);
     g.cast({ spell: 'stoneward', quality: 90, aim: { x: 0.5, y: 0.3 } }); run(g, 1);
     expect(c.mode).toBe('channel'); ready(g);
-    g.cast({ spell: 'gale', quality: 90, aim: { x: 0.5, y: 0.3 } }); run(g, 0.4);
+    g.cast({ spell: 'gale', quality: 90, aim: { x: 0.5, y: 0.3 } }); run(g, 0.4 + CAST_WINDUP);
     expect(c.mode).toBe('channel'); expect(of(events, 'interrupt')).toHaveLength(0);
   });
   it('Null costs 32 and a successful Null extends the combo', () => {
-    const { g } = channeling(); g.cast({ spell: 'cinder', quality: 90 }); run(g, 0.6); g.mana.value = 100;
+    const { g } = channeling(); g.cast({ spell: 'cinder', quality: 90 }); run(g, 0.6 + CAST_WINDUP); g.mana.value = 100;
     g.cast({ spell: 'null', quality: 90 }); expect(g.mana.value).toBeCloseTo(68, 5); expect(g.combo.multiplier).toBe(2);
   });
 });
@@ -180,15 +180,15 @@ describe('Channeler and Null', () => {
 describe('Bulwark', () => {
   it('soaks ordinary spells: health untouched while the ward stands', () => {
     const { g, events } = makeEngine(); quiet(g); const b = put(g, 'bulwark', 'lightning');
-    g.cast({ spell: 'cinder', quality: 80 }); run(g, 0.6);
+    g.cast({ spell: 'cinder', quality: 80 }); run(g, 0.6 + CAST_WINDUP);
     const hit = of(events, 'hit')[0]!; expect(hit.shielded).toBe(true); expect(b.hp).toBe(b.maxHp); expect(b.shield).toBeLessThan(b.maxShield);
   });
   it('Stoneward shatters the ward in one cast, leaving it stunned and exposed', () => {
     const { g, events } = makeEngine(); quiet(g); const b = put(g, 'bulwark', 'lightning');
-    g.cast({ spell: 'stoneward', quality: 80 }); run(g, SPELL_BALANCE.stoneward.travel + 0.1);
+    g.cast({ spell: 'stoneward', quality: 80 }); run(g, SPELL_BALANCE.stoneward.travel + CAST_WINDUP + 0.1);
     expect(of(events, 'shield-break')).toHaveLength(1); expect(b.shield).toBe(0); expect(b.mode).toBe('staggered');
     const y = b.y; run(g, 0.5); expect(b.y).toBe(y); // stunned: does not advance
-    ready(g); g.cast({ spell: 'cinder', quality: 80 }); run(g, 0.6);
+    ready(g); g.cast({ spell: 'cinder', quality: 80 }); run(g, 0.6 + CAST_WINDUP);
     const hp = of(events, 'hit').at(-1)!; expect(hp.shielded).toBe(false); expect(hp.damage).toBeGreaterThan(0);
   });
   it('Null strips the ward outright (and costs more than Stoneward)', () => {
@@ -204,7 +204,7 @@ describe('Bulwark', () => {
       const { g, events } = makeEngine(); quiet(g);
       const bulwark = put(g, 'bulwark', 'fire', 0.5, 0.4); const ally = put(g, 'hollow', 'water', nearBulwark ? 0.55 : 0.95, nearBulwark ? 0.4 : 0.15);
       if (breakWard) bulwark.shield = 0;
-      g.cast({ spell: 'gale', quality: 80, aim: { x: ally.x, y: ally.y } }); run(g, 0.3);
+      g.cast({ spell: 'gale', quality: 80, aim: { x: ally.x, y: ally.y } }); run(g, 0.3 + CAST_WINDUP);
       return of(events, 'hit').find((h) => h.enemyId === ally.id)!.damage;
     };
     expect(hitOn(true) / hitOn(false)).toBeCloseTo(0.7, 3);
@@ -233,7 +233,7 @@ describe('Warden boss', () => {
   it('raises a seal showing an element; wrong elements barely scratch it, the right one breaks it', () => {
     const { g, events, w } = boss();
     runUntil(g, () => w.boss!.sealHp > 0, 10); const el = of(events, 'seal-up')[0]!.element; const b = w.boss!;
-    const full = b.sealHp; fire(g, SPELL_FOR_ELEMENT[DAMAGE_ELEMENTS.find((x) => x !== el)!], 80); run(g, 0.7);
+    const full = b.sealHp; fire(g, SPELL_FOR_ELEMENT[DAMAGE_ELEMENTS.find((x) => x !== el)!], 80); run(g, 0.7 + CAST_WINDUP);
     expect(b.sealHp).toBeLessThan(full); expect(b.sealHp).toBeGreaterThan(full * 0.6); expect(w.hp).toBe(w.maxHp);
     let guard = 0; while (b.sealHp > 0 && guard++ < 6) { fire(g, SPELL_FOR_ELEMENT[el], 90); run(g, 0.8); }
     expect(of(events, 'seal-break')).toHaveLength(1); expect(b.openingTimer).toBeGreaterThan(0); expect(w.hp).toBe(w.maxHp); // seal absorbed everything
@@ -242,7 +242,7 @@ describe('Warden boss', () => {
     const { g, events, w } = boss(); runUntil(g, () => w.boss!.sealHp > 0, 10); const el = of(events, 'seal-up')[0]!.element; const b = w.boss!;
     let guard = 0; while (b.sealHp > 0 && guard++ < 8) { fire(g, SPELL_FOR_ELEMENT[el], 90); run(g, 0.8); }
     expect(b.openingTimer).toBeGreaterThan(0); const launches = of(events, 'hostile-launch').length;
-    fire(g, 'stoneward', 90); run(g, SPELL_BALANCE.stoneward.travel + 0.1);
+    fire(g, 'stoneward', 90); run(g, SPELL_BALANCE.stoneward.travel + CAST_WINDUP + 0.1);
     expect(w.maxHp - w.hp).toBeGreaterThan(80); run(g, 1); expect(of(events, 'hostile-launch').length).toBe(launches);
   });
   it('telegraphs a barrage; unchecked, three shots fly; Null erases them', () => {
@@ -260,15 +260,15 @@ describe('Warden boss', () => {
     const a = boss(); runUntil(a.g, () => of(a.events, 'telegraph').some((t) => t.pattern === 'slam'), 30);
     runUntil(a.g, () => of(a.events, 'ward-hit').some((h) => h.source === 'warden'), 4); expect(of(a.events, 'ward-hit').some((h) => h.source === 'warden')).toBe(true);
     const b = boss(); runUntil(b.g, () => of(b.events, 'telegraph').some((t) => t.pattern === 'slam'), 30);
-    run(b.g, 0.3); b.g.mana.value = 100; b.g.spellState.recoveryUntil = 0; b.g.cast({ spell: 'gale', quality: 90 }); run(b.g, 0.4);
+    run(b.g, 0.3); b.g.mana.value = 100; b.g.spellState.recoveryUntil = 0; b.g.cast({ spell: 'gale', quality: 90 }); run(b.g, 0.4 + CAST_WINDUP);
     expect(of(b.events, 'interrupt').some((i) => i.what === 'slam')).toBe(true); run(b.g, 2.0); expect(of(b.events, 'ward-hit').filter((h) => h.source === 'warden')).toHaveLength(0);
   });
   it('resists knockback: Gale barely moves it', () => {
-    const { g, w } = boss(); const y = w.y; fire(g, 'gale'); run(g, 0.4); expect(y - w.y).toBeLessThan(0.05);
+    const { g, w } = boss(); const y = w.y; fire(g, 'gale'); run(g, 0.4 + CAST_WINDUP); expect(y - w.y).toBeLessThan(0.05);
   });
   it('summons adds on a timer, defeat pays out and clears its projectiles', () => {
     const { g, events, w } = boss(); runUntil(g, () => g.enemies.length > 1, 20); expect(g.enemies.some((e) => e.kind === 'hollow')).toBe(true);
-    w.boss!.sealHp = 0; w.hp = 5; const before = g.scoring.score; fire(g, 'cinder', 100); run(g, 0.5);
+    w.boss!.sealHp = 0; w.hp = 5; const before = g.scoring.score; fire(g, 'cinder', 100); run(g, 0.5 + CAST_WINDUP);
     expect(of(events, 'boss-defeated')).toHaveLength(1); expect(g.stats.bosses).toBe(1); expect(g.scoring.score - before).toBeGreaterThan(2500); expect(g.hostiles).toHaveLength(0);
   });
 });
@@ -352,5 +352,18 @@ describe('pause, timing and determinism', () => {
   it('summary reports score, waves, accuracy and combo', () => {
     const { g } = makeEngine(); quiet(g); put(g, 'hollow', 'fire'); g.cast({ spell: 'cinder', quality: 90 }); run(g, 1);
     const s = g.getSummary(); expect(s).toMatchObject({ casts: 1, kills: 1, accuracyAverage: 90, bestCombo: 1 }); expect(s.score).toBeGreaterThan(0);
+  });
+});
+
+describe('cast wind-up', () => {
+  it('the bolt charges for the wind-up before it travels: no damage lands before wind-up + travel', () => {
+    const { g, events } = makeEngine(); quiet(g); put(g, 'warden', 'fire');
+    g.cast({ spell: 'arcflash', quality: 90 }); // near-instant travel, so any early hit would be the wind-up leaking
+    run(g, CAST_WINDUP - 0.05); expect(of(events, 'hit')).toHaveLength(0);
+    run(g, 0.2); expect(of(events, 'hit')).toHaveLength(1);
+  });
+  it('the bolt launches from where the glyph was drawn', () => {
+    const { g } = makeEngine(); quiet(g); put(g, 'warden', 'fire'); g.cast({ spell: 'gale', quality: 90, aim: { x: 0.3, y: 0.7 } });
+    expect(g.bolts[0]).toMatchObject({ fromX: 0.3, fromY: 0.7 }); expect(g.bolts[0]!.t).toBeCloseTo(-CAST_WINDUP, 6);
   });
 });

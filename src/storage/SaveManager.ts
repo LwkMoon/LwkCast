@@ -76,7 +76,7 @@ export interface SaveStatus {
   lastError: string | null;
 }
 
-export interface CastRecord { spell: SpellId; accuracy: number; power: number; effective: boolean }
+export interface CastRecord { spell: SpellId; accuracy: number; /** Legacy convenience: prefer recordHit, which knows the real damage. */ power?: number; effective?: boolean }
 export interface SessionRecord { score: number; wave: number; kills: number; bosses: number; interrupts: number; perfectCasts: number; bestCombo: number }
 
 type Listener = () => void;
@@ -177,13 +177,22 @@ export class SaveManager {
     const r = this.progress.spells[c.spell];
     r.casts += 1;
     r.bestAccuracy = Math.max(r.bestAccuracy, Math.round(c.accuracy));
-    r.bestPower = Math.max(r.bestPower, Math.round(c.power));
+    if (c.power !== undefined) r.bestPower = Math.max(r.bestPower, Math.round(c.power));
     if (c.effective) r.effectiveHits += 1;
     if (c.accuracy >= 95) this.progress.stats.perfectCasts += 1;
     const fresh = this.applyUnlocks(this.progress);
     this.persistProgress();
     this.emit();
     return fresh;
+  }
+
+  /** Record one landed hit: best single-hit damage and weakness hits. Does NOT count a cast (that happens once, at cast time). */
+  recordHit(spell: SpellId, damage: number, effective: boolean): void {
+    const r = this.progress.spells[spell];
+    if (Number.isFinite(damage)) r.bestPower = Math.max(r.bestPower, Math.round(damage));
+    if (effective) r.effectiveHits += 1;
+    this.persistProgress();
+    this.emit();
   }
 
   /** Record the end of a Rift Defense session. Practice never calls this. */

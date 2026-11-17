@@ -68,6 +68,7 @@ export interface Bolt {
   fromY: number;
   toX: number;
   toY: number;
+  /** Seconds since launch; starts negative during the cast wind-up. */
   t: number;
   duration: number;
 }

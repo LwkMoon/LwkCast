@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": { "types": [], "paths": { "@/*": ["../../src/*"] } },
-  "include": ["../../src/config", "../../src/game", "../../src/recognizer", "../../src/storage", "../../src/input", "../../src/utils", "../../src/audio", "../../tests", "./vitest.d.ts"],
+  "include": ["../../src/config", "../../src/game", "../../src/recognizer", "../../src/storage", "../../src/input", "../../src/utils", "../../src/audio", "../../src/render", "../../tests", "./vitest.d.ts"],
   "exclude": ["../../tests/e2e"]
 }
