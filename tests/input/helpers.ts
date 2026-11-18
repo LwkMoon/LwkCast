@@ -4,12 +4,14 @@ import type { PointerLike, PointerTarget } from '@/input/PointerInput';
 import type { Stroke } from '@/input/types';
 
 export class FakeTarget implements PointerTarget {
-  listeners = new Map<string, Array<(e: never) => void>>();
+  listeners = new Map<string, Array<(e: any) => void>>(); // eslint-disable-line @typescript-eslint/no-explicit-any
   captured: number[] = [];
   released: number[] = [];
   constructor(public rect = { left: 0, top: 0, width: 1000, height: 500 }) {}
-  addEventListener(type: string, fn: (e: never) => void): void { this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]); }
-  removeEventListener(type: string, fn: (e: never) => void): void { this.listeners.set(type, (this.listeners.get(type) ?? []).filter((f) => f !== fn)); }
+  addEventListener(type: string, fn: (e: any) => void): void // eslint-disable-line @typescript-eslint/no-explicit-any
+   { this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]); }
+  removeEventListener(type: string, fn: (e: any) => void): void // eslint-disable-line @typescript-eslint/no-explicit-any
+   { this.listeners.set(type, (this.listeners.get(type) ?? []).filter((f) => f !== fn)); }
   getBoundingClientRect(): { left: number; top: number; width: number; height: number } { return this.rect; }
   setPointerCapture(id: number): void { this.captured.push(id); }
   releasePointerCapture(id: number): void { this.released.push(id); }

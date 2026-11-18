@@ -38,6 +38,8 @@ export class InputManager {
   async start(mode: InputMode): Promise<TrackingStatus> {
     const next = this.adapters.get(mode);
     if (!next) throw new Error(`No input adapter registered for "${mode}"`);
+    // Asking for the mode that is already running must never tear it down (that would drop a live camera).
+    if (this.active === next && !['idle', 'denied', 'unavailable', 'error'].includes(next.getTrackingStatus().state)) return next.getTrackingStatus();
     this.stop();
     this.active = next;
     try { await next.start(); } finally { this.emitStatus(); }

@@ -76,6 +76,6 @@ export function spellByIndex(i: number): SpellDef | undefined {
 }
 
 /** The spell that deals a given damage element. */
-export const SPELL_FOR_ELEMENT: Record<DamageElement, SpellId> = {
+export const SPELL_FOR_ELEMENT: Record<DamageElement, Exclude<SpellId, 'null'>> = {
   fire: 'cinder', water: 'undertow', wind: 'gale', earth: 'stoneward', lightning: 'arcflash',
 };

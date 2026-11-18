@@ -86,6 +86,7 @@ export class SaveManager {
   private progress: ProgressSave;
   private settings: SettingsSave;
   private listeners = new Set<Listener>();
+  private rev = 0;
   readonly status: SaveStatus;
 
   constructor(storage: StorageLike | null | undefined = getBrowserStorage(), opts: { touch?: boolean } = {}) {
@@ -145,7 +146,9 @@ export class SaveManager {
   isUnlocked(id: string): boolean { return this.progress.unlocked.includes(id); }
 
   subscribe(fn: Listener): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
-  private emit(): void { for (const l of this.listeners) l(); }
+  /** Bumps on every change; a stable snapshot for useSyncExternalStore (progress is mutated in place). */
+  get revision(): number { return this.rev; }
+  private emit(): void { this.rev++; for (const l of this.listeners) l(); }
 
   /* ---------- writing ---------- */
   private write(key: string, value: unknown): void {

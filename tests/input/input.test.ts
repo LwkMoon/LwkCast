@@ -216,3 +216,10 @@ describe('camera error messages', () => {
     for (const n of ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'ModelLoadError', 'UnsupportedBrowser', 'WebGLUnavailable']) expect(classifyCameraError({ name: n }).hint.toLowerCase()).toContain('mouse');
   });
 });
+
+describe('InputManager: restarting the active mode', () => {
+  it('starting the already-active mode does not stop or restart it (a live camera must survive)', async () => {
+    const t = new FakeTarget(); const mgr = new InputManager(() => ({ width: 100, height: 100 })); const mouse = new MouseInput(t); let stops = 0; const orig = mouse.stop.bind(mouse); mouse.stop = () => { stops++; orig(); };
+    mgr.register(mouse); await mgr.start('mouse'); await mgr.start('mouse'); expect(stops).toBe(0); expect(t.listenerCount).toBeGreaterThan(0);
+  });
+});

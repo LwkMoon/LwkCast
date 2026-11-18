@@ -2,8 +2,11 @@ import type { CursorSample, InputAdapter, InputHandlers, InputMode, TrackingStat
 
 /** The slice of an element PointerInput needs; real DOM elements satisfy it, and tests can fake it. */
 export interface PointerTarget {
-  addEventListener(type: string, fn: (e: never) => void, opts?: unknown): void;
-  removeEventListener(type: string, fn: (e: never) => void, opts?: unknown): void;
+  // `any`: DOM listeners are contravariant in the event type; PointerInput narrows the event itself.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  addEventListener(type: string, fn: (e: any) => void, opts?: unknown): void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  removeEventListener(type: string, fn: (e: any) => void, opts?: unknown): void;
   getBoundingClientRect(): { left: number; top: number; width: number; height: number };
   setPointerCapture?(id: number): void;
   releasePointerCapture?(id: number): void;
@@ -29,7 +32,7 @@ export class PointerInput implements InputAdapter {
   private activeId: number | null = null;
   private cursor: CursorSample = { x: 0.5, y: 0.5, active: false, visible: false };
   private started = false;
-  private bound: Array<[string, (e: never) => void]> = [];
+  private bound: Array<[string, (e: any) => void]> = [];
 
   constructor(readonly mode: InputMode, private target: PointerTarget, private accepts: (type: string) => boolean) {}
 
@@ -49,7 +52,7 @@ export class PointerInput implements InputAdapter {
     if (this.started) return;
     this.started = true;
     const on = (type: string, fn: (e: PointerLike) => void) => {
-      const f = fn as unknown as (e: never) => void;
+      const f = fn as unknown as (e: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
       this.target.addEventListener(type, f, { passive: false });
       this.bound.push([type, f]);
     };

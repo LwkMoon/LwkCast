@@ -146,3 +146,13 @@ describe('scoring', () => {
   });
   it('never goes negative or fractional', () => { const s = new ScoringSystem(); s.add(-5); s.add(10.6); expect(s.score).toBe(11); });
 });
+
+describe('Grimoire element wheel copy is derived from the real table', () => {
+  it('every weakness maps to exactly one resisted element, matching what combat actually does', () => {
+    for (const w of DAMAGE_ELEMENTS) {
+      const enemy = createEnemy({ id: 1, kind: 'hollow', x: 0.5, weakness: w, wave: 1, time: 0 });
+      const resisted = DAMAGE_ELEMENTS.filter((el) => computeDamage({ spell: SPELL_FOR_ELEMENT[el], power: 1, enemy, auraActive: false }).effectiveness === 'resisted');
+      expect(resisted).toEqual([RESISTANCE_FOR_WEAKNESS[w]]);
+    }
+  });
+});

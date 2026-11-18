@@ -272,6 +272,9 @@ export class SessionController {
     if (list.length) this.publish();
   }
 
+  /** Show a short notice (e.g. the camera fell back to mouse). */
+  notify(text: string): void { this.toasts = [...this.toasts, { id: ++this.idSeq, text }].slice(-3); this.publish(); }
+
   dismissToast(id: number): void { this.toasts = this.toasts.filter((t) => t.id !== id); this.publish(); }
   private setFeedback(text: string, kind: Feedback['kind']): void { this.feedback = { id: ++this.idSeq, text, kind }; }
 
