@@ -43,6 +43,8 @@ export interface HudState {
   /** Practice only. */
   practice: { target: SpellId; guide: boolean; attempts: number; matches: number } | null;
   results: Results | null;
+  /** Text shown while input (e.g. the camera) is starting; null when idle. */
+  loading: string | null;
   bestScore: number;
   toasts: Array<{ id: number; text: string }>;
 }
@@ -89,6 +91,7 @@ export class SessionController {
   private lastStroke: Stroke | null = null;
   private lastResult: RecognitionResult | null = null;
   private tutorialRun = false;
+  private loadingText: string | null = null;
 
   constructor(private deps: SessionDeps) { this.hud = this.build(); }
 
@@ -113,7 +116,7 @@ export class SessionController {
     const engine = new GameEngine({ aspect: this.deps.getAspect(), tutorial: this.tutorialRun, ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
     this.engine = engine;
     this.unsubEngine = engine.on((e) => this.onEngineEvent(e));
-    this.recorded = false; this.results = null; this.attempt = null; this.banner = null; this.feedback = null; this.toasts = [];
+    this.recorded = false; this.results = null; this.attempt = null; this.banner = null; this.feedback = null; // toasts are kept: a camera-fallback notice may have been posted just before the session started
     this.deps.renderer()?.reset();
     engine.start();
     this.phase = 'playing';
@@ -272,6 +275,9 @@ export class SessionController {
     if (list.length) this.publish();
   }
 
+  /** Mark input start-up in progress (camera permission / model load) so the interface can say so. */
+  setLoading(text: string | null): void { this.loadingText = text; this.publish(); }
+
   /** Show a short notice (e.g. the camera fell back to mouse). */
   notify(text: string): void { this.toasts = [...this.toasts, { id: ++this.idSeq, text }].slice(-3); this.publish(); }
 
@@ -302,7 +308,7 @@ export class SessionController {
       tutorial: this.tutorialRun && (g?.wave ?? 0) <= 1,
       banner: this.banner, feedback: this.feedback, attempt: this.attempt,
       practice: this.mode === 'practice' ? { ...this.practice } : null,
-      results: this.results, bestScore: this.deps.save.getProgress().stats.bestScore, toasts: this.toasts,
+      results: this.results, loading: this.loadingText, bestScore: this.deps.save.getProgress().stats.bestScore, toasts: this.toasts,
     };
   }
 }

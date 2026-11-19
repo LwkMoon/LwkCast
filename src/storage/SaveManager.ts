@@ -145,7 +145,8 @@ export class SaveManager {
   snapshot(): ProgressSnapshot { return { stats: this.progress.stats, spells: this.progress.spells }; }
   isUnlocked(id: string): boolean { return this.progress.unlocked.includes(id); }
 
-  subscribe(fn: Listener): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  /** Arrow property: React's useSyncExternalStore receives it detached from the instance. */
+  subscribe = (fn: Listener): (() => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   /** Bumps on every change; a stable snapshot for useSyncExternalStore (progress is mutated in place). */
   get revision(): number { return this.rev; }
   private emit(): void { this.rev++; for (const l of this.listeners) l(); }

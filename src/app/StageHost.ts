@@ -172,9 +172,10 @@ export class StageHost implements SceneSource {
       await input.start('webcam');
       const st = webcam.getTrackingStatus();
       if (st.state === 'denied' || st.state === 'unavailable' || st.state === 'error') {
+        const explanation = `${st.message} ${webcam.getHint()}`.trim(); // read BEFORE falling back: stopping the adapter resets its hint
         const fallback: InputMode = (navigator.maxTouchPoints ?? 0) > 0 && window.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'mouse';
         await input.start(fallback);
-        return { mode: fallback, fellBack: true, message: `${st.message} ${webcam.getHint()}`.trim() };
+        return { mode: fallback, fellBack: true, message: explanation };
       }
       return { mode: 'webcam', fellBack: false };
     }

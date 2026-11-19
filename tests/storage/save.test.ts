@@ -176,3 +176,12 @@ describe('progression: threshold crossing never skips a reward', () => {
     expect(m.getProgress().stats).toMatchObject({ bestScore: 500, bestWave: 5, sessions: 2, kills: 13, bestCombo: 3 });
   });
 });
+
+describe('save: subscription works when detached (as useSyncExternalStore uses it)', () => {
+  it('subscribe/unsubscribe work without a receiver and bump the revision snapshot', () => {
+    const m = new SaveManager(new MemoryStorage()); const { subscribe } = m; let calls = 0;
+    const off = subscribe(() => calls++); const rev = m.revision;
+    m.updateSettings((s) => { s.audio.volume = 0.1; });
+    expect(calls).toBe(1); expect(m.revision).toBe(rev + 1); off(); m.updateSettings((s) => { s.audio.volume = 0.2; }); expect(calls).toBe(1);
+  });
+});

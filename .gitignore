@@ -7,3 +7,4 @@ playwright-report
 public/mediapipe
 public/models
 node_modules/.offline-tests
+dist-offline

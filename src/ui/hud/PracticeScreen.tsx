@@ -48,7 +48,7 @@ export function PracticeScreen() {
         <div className="practice__pick" role="radiogroup" aria-label="Target spell">
           {SPELL_LIST.map((s) => (
             <button key={s.id} role="radio" aria-checked={p.target === s.id} className={`pick ${p.target === s.id ? 'is-on' : ''}`} style={{ ['--c' as never]: s.color }} onClick={() => session.setPracticeTarget(s.id)}>
-              <SpellGlyph spell={s.id} size={40} />
+              <SpellGlyph spell={s.id} size={34} />
               <span>{s.name}</span>
             </button>
           ))}
