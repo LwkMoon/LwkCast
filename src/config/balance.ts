@@ -6,7 +6,7 @@ export const CAST_RECOVERY = 0.45; // shared recovery after any accepted cast
 /** Charge time between an accepted cast and the bolt leaving: the magic circle forms during it. Uniform for every spell. */
 export const CAST_WINDUP = 0.3;
 export const WARD_MAX = 3;
-export const WARD_Y = 0.86; // enemies reaching this y strike the ward
+export const WARD_Y = 0.82; // enemies reaching this y strike the ward (kept above the bottom HUD on every screen shape)
 export const SPAWN_Y = 0.1;
 
 export const COMBO = { windowSeconds: 4, maxMultiplier: 5 } as const;
@@ -58,7 +58,7 @@ export const ENEMY_BALANCE: Record<EnemyKind, EnemyBalance> = {
   ravager: { hp: 26, speed: 0.13, points: 160, strikesWard: true, radius: 0.03 },
   channeler: { hp: 52, speed: 0.04, points: 220, strikesWard: true, radius: 0.036 },
   bulwark: { hp: 70, speed: 0.032, points: 300, strikesWard: true, radius: 0.045 },
-  warden: { hp: 700, speed: 0.008, points: 3000, strikesWard: false, radius: 0.09 },
+  warden: { hp: 700, speed: 0.008, points: 3000, strikesWard: false, radius: 0.07 },
 };
 
 /** Health grows gently with wave; difficulty mostly comes from composition and timing. */
@@ -69,7 +69,7 @@ export const BULWARK = { shield: 60, auraRadius: 0.16, auraReduction: 0.3, stagg
 export const SILENCED_MULTIPLIER = 1.5;
 
 export const WARDEN = {
-  stopY: 0.2,
+  stopY: 0.4,
   telegraph: { barrage: 2.0, slam: 1.6 },
   barrageProjectiles: 3,
   barrageStagger: 0.25,

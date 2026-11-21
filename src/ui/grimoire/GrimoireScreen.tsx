@@ -65,7 +65,7 @@ function Spells({ sel, setSel }: { sel: SpellId; setSel: (s: SpellId) => void })
       </article>
       <aside className="panel wheel" aria-labelledby="wheel-h">
         <h2 id="wheel-h" className="h2">Element wheel</h2>
-        <p className="muted">Every foe wears the symbol of the spell it is weak to (double damage). It resists the next element on the wheel (about half damage). Null stands outside the wheel.</p>
+        <p className="muted">Every foe wears the symbol of the spell it is weak to (double damage) and resists exactly one other element (about half damage), listed below. Null stands outside the wheel.</p>
         <ol className="wheel__ring">{ELEMENT_WHEEL.map((w) => <li key={w}>Foes marked <strong>{SPELLS[SPELL_FOR_ELEMENT[w]].name}</strong> ({w}) take double damage from {SPELLS[SPELL_FOR_ELEMENT[w]].name} and resist <strong>{SPELLS[SPELL_FOR_ELEMENT[RESISTANCE_FOR_WEAKNESS[w]]].name}</strong>.</li>)}</ol>
       </aside>
     </div>

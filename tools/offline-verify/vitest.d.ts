@@ -11,3 +11,4 @@ declare module 'vitest' {
   export const vi: { fn: <T extends (...a: any[]) => any>(impl?: T) => T & { mock: { calls: any[][] } } };
 }
 declare module '@mediapipe/tasks-vision' { const x: unknown; export = x; }
+interface ImportMeta { glob(pattern: string, opts?: unknown): Record<string, unknown> }

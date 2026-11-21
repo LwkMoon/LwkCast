@@ -146,21 +146,21 @@ export class EnemyRenderer {
         this.label(ctx, 'SLAM · Gale or Stoneward breaks it', r);
       }
     }
-    // Seal
+    // Seal: the glyph of the spell that breaks it sits IN the body (always on screen), with the instruction beneath.
     if (b.sealHp > 0 && b.sealElement) {
       const sealSpell = SPELL_FOR_ELEMENT[b.sealElement];
       const srgb = hexToRgb(SPELLS[sealSpell].color);
       ctx.strokeStyle = rgba(srgb, 0.9); ctx.lineWidth = 4; ctx.setLineDash([r * 0.3, r * 0.15]); ctx.lineDashOffset = -now * 30;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.85, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = rgba(srgb, 1); ctx.lineWidth = 3; ctx.beginPath();
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.75, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       const maxSeal = WARDEN.sealHp * (1 + 0.3 * (b.tier - 1));
-      ctx.arc(0, 0, r * 2.05, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, b.sealHp / maxSeal)); ctx.stroke();
-      ctx.fillStyle = 'rgba(8,10,24,0.85)'; ctx.beginPath(); ctx.arc(0, -r * 2.5, r * 0.4, 0, TAU); ctx.fill();
-      ctx.strokeStyle = rgba(srgb, 1); ctx.lineWidth = 2; ctx.stroke(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      drawSpellGlyph(ctx, sealSpell, 0, -r * 2.5, r * 0.5);
-      this.label(ctx, `SEALED · break with ${SPELLS[sealSpell].name}`, r * 1.5, -r * 3.3);
+      ctx.strokeStyle = rgba(srgb, 1); ctx.lineWidth = 3; ctx.beginPath();
+      ctx.arc(0, 0, r * 1.95, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, b.sealHp / maxSeal)); ctx.stroke();
+      ctx.fillStyle = 'rgba(8,10,24,0.88)'; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU); ctx.fill();
+      ctx.strokeStyle = rgba(srgb, 1); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      drawSpellGlyph(ctx, sealSpell, 0, 0, r * 0.82);
+      this.label(ctx, `SEALED · break with ${SPELLS[sealSpell].name}`, r * 1.5, r * 2.5);
     }
-    if (open) this.label(ctx, 'OPEN · double damage', r * 1.5, -r * 2.3, 'rgba(255,214,130,0.95)');
+    if (open) this.label(ctx, 'OPEN · double damage', r * 1.5, r * 2.5, 'rgba(255,214,130,0.95)');
   }
 
   private label(ctx: CanvasRenderingContext2D, text: string, r: number, y = r * 1.4, color = 'rgba(255,200,210,0.95)'): void {

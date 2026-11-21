@@ -13,23 +13,23 @@ export class TrailRenderer {
 
   draw(dc: DrawContext, live: readonly StrokePoint[] | null, rgb: readonly [number, number, number]): void {
     const { ctx, w, h, now, profile } = dc;
-    if (live && live.length > 1) this.line(ctx, decimate(live.map((p) => [p.x * w, p.y * h] as [number, number]), profile.trailSegments), 1, rgb, profile.glow, true);
+    if (live && live.length > 1) this.line(ctx, decimate(live.map((p) => [p.x * w, p.y * h] as [number, number]), profile.trailSegments), 1, rgb, profile, true);
     else if (this.fading) {
       const k = (now - this.fading.born) / 0.4;
-      if (k >= 1) this.fading = null; else this.line(ctx, decimate(this.fading.pts, profile.trailSegments), 1 - k, rgb, profile.glow, false);
+      if (k >= 1) this.fading = null; else this.line(ctx, decimate(this.fading.pts, profile.trailSegments), 1 - k, rgb, profile, false);
     }
   }
 
-  private line(ctx: CanvasRenderingContext2D, pts: Array<[number, number]>, alpha: number, rgb: readonly [number, number, number], glow: boolean, head: boolean): void {
+  private line(ctx: CanvasRenderingContext2D, pts: Array<[number, number]>, alpha: number, rgb: readonly [number, number, number], profile: { glow: boolean; blur: boolean }, head: boolean): void {
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const pass = (width: number, a: number, blur: number) => {
-      ctx.lineWidth = width; ctx.strokeStyle = rgba(rgb, a * alpha); ctx.shadowColor = rgba(rgb, 0.9); ctx.shadowBlur = glow ? blur : 0;
+      ctx.lineWidth = width; ctx.strokeStyle = rgba(rgb, a * alpha); ctx.shadowColor = rgba(rgb, 0.9); ctx.shadowBlur = profile.blur ? blur : 0;
       ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
     };
-    ctx.globalCompositeOperation = glow ? 'lighter' : 'source-over';
+    ctx.globalCompositeOperation = profile.glow ? 'lighter' : 'source-over';
     pass(11, 0.16, 22); pass(5, 0.5, 12); ctx.strokeStyle = 'white'; pass(2, 0.95, 4);
-    if (head) { const [x, y] = pts[pts.length - 1]!; ctx.fillStyle = rgba([255, 255, 255], 0.95 * alpha); ctx.shadowBlur = glow ? 18 : 0; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+    if (head) { const [x, y] = pts[pts.length - 1]!; ctx.fillStyle = rgba([255, 255, 255], 0.95 * alpha); ctx.shadowBlur = profile.blur ? 18 : 0; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
 }

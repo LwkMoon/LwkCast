@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { SPELL_LIST, SPELLS } from '@/config/spells';
 import { spellCost } from '@/config/balance';
-import { isCameraLive, useBegin, useHud, useProgress, useRoute, useServices, useSettings, useTracking } from '@/app/ServicesContext';
+import { isCameraLive, useBegin, useHud, useRoute, useServices, useSettings, useTracking } from '@/app/ServicesContext';
 import { Button, Meter, Modal, SpellGlyph } from '@/ui/components/common';
 
 export function CameraBadge() {
@@ -18,7 +18,7 @@ function TrackingHint() {
 
 export function PlayScreen() {
   const hud = useHud();
-  const { session, save } = useServices();
+  const { session } = useServices();
   const begin = useBegin();
   const [, go] = useRoute();
 
@@ -38,7 +38,6 @@ export function PlayScreen() {
       </Modal>
     );
   }
-  void save;
   return (
     <>
       <Hud />
@@ -55,6 +54,7 @@ function Hud() {
   const mana = Math.floor(hud.mana);
   return (
     <div className="hud">
+      <div className="hud__upper">
       <div className="hud__top">
         <div className="ward" role="img" aria-label={`Ward integrity ${hud.ward} of 3`}>
           {[0, 1, 2].map((i) => <svg key={i} className={`ward__pip ${i < hud.ward ? 'is-on' : 'is-off'}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L21 6 V13 C21 18 17 21 12 22 C7 21 3 18 3 13 V6 Z" /></svg>)}
@@ -75,12 +75,13 @@ function Hud() {
       {hud.boss && (
         <div className="boss" aria-label="The Warden">
           <div className="boss__name">{hud.boss.name}{hud.boss.opening && <span className="chip chip--gold"> Open · double damage</span>}</div>
-          <Meter kind="boss" value={hud.boss.hp} max={hud.boss.max} label="Warden health" />
-          {hud.boss.sealPct > 0 && <Meter kind="seal" value={hud.boss.sealPct} max={1} label="Warden seal" />}
+          <div className="boss__row"><span className="boss__lbl">Health</span><Meter kind="boss" value={hud.boss.hp} max={hud.boss.max} label="Warden health" /></div>
+          {hud.boss.sealPct > 0 && hud.boss.sealSpell && <div className="boss__row"><span className="boss__lbl">Seal · {SPELLS[hud.boss.sealSpell].name}</span><Meter kind="seal" value={hud.boss.sealPct} max={1} label={`Warden seal, broken by ${SPELLS[hud.boss.sealSpell].name}`} /></div>}
         </div>
       )}
 
       <TrackingHint />
+      </div>
 
       <div className="hud__center" aria-live="polite">
         {hud.banner && <div key={hud.banner.id} className={`banner banner--${hud.banner.kind}`}><div className="banner__t">{hud.banner.text}</div>{hud.banner.sub && <div className="banner__s">{hud.banner.sub}</div>}</div>}
@@ -137,11 +138,9 @@ function PauseMenu() {
 function Results() {
   const hud = useHud();
   const { session } = useServices();
-  const progress = useProgress();
   const [, go] = useRoute();
   const r = hud.results!;
   const s = r.summary;
-  void progress;
   return (
     <Modal title="The Ward Falls" onClose={undefined}>
       <div className="results">

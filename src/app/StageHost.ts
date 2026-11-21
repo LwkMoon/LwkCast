@@ -54,6 +54,7 @@ export class StageHost implements SceneSource {
   mount(els: StageElements): void {
     this.unmount();
     this.els = els;
+    this.quality = window.matchMedia?.('(pointer: coarse)').matches ? 'medium' : 'high'; // device default for "Auto"
     const { save, input, webcam, session } = this.deps;
     webcam.setVideoElement(els.video);
     this.mouse = new MouseInput(els.container);
@@ -107,11 +108,27 @@ export class StageHost implements SceneSource {
     const r = this.renderer;
     if (!r) return;
     r.frame(dt);
+    this.adaptQuality();
+  }
+
+  /**
+   * "Auto" quality: if the REAL frame interval (what the player experiences, rasterisation included) stays above ~28 ms
+   * (≈ under 36 fps) over a sample, step down one level. It never steps back up within a session, so it cannot oscillate.
+   */
+  private adaptQuality(): void {
+    if (this.deps.save.getSettings().graphics.quality !== 'auto' || !this.loop || !this.renderer) return;
     const now = performance.now();
-    if (this.deps.save.getSettings().graphics.quality === 'auto' && now - this.lastAdapt > 2500) {
-      this.lastAdapt = now;
-      const next = r.adaptQuality();
-      if (next) { this.quality = next; r.setSettings({ quality: next, reducedMotion: this.reducedMotion() }); this.deps.audio.setHighQuality(next === 'high'); }
+    if (now - this.lastAdapt < 1500) return;
+    const st = this.loop.stats;
+    if (st.fps === 0) return;
+    this.lastAdapt = now;
+    const cur = this.renderer.settings.quality;
+    if (st.meanMs > 28 && cur !== 'low') {
+      const next: RenderQuality = cur === 'high' ? 'medium' : 'low';
+      this.quality = next;
+      this.renderer.setSettings({ quality: next, reducedMotion: this.reducedMotion() });
+      this.deps.audio.setHighQuality(false);
+      this.loop.resetStats();
     }
   }
 
@@ -124,9 +141,7 @@ export class StageHost implements SceneSource {
   }
   private resolveQuality(): RenderQuality {
     const q = this.deps.save.getSettings().graphics.quality;
-    if (q !== 'auto') return q;
-    const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-    return coarse ? 'medium' : this.quality;
+    return q !== 'auto' ? q : this.quality; // `this.quality` starts at the device default and only ever steps down
   }
   applySettings(): void {
     const s = this.deps.save.getSettings();

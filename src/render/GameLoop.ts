@@ -33,6 +33,9 @@ export class GameLoop {
     this.raf = requestAnimationFrame(loop);
   }
 
+  /** Forget recent intervals (after a quality change, so old slow frames do not count against the new setting). */
+  resetStats(): void { this.intervals = []; }
+
   stop(): void { this.running = false; cancelAnimationFrame(this.raf); this.raf = 0; this.intervals = []; }
 
   get stats(): LoopStats {

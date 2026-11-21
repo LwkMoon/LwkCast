@@ -1,4 +1,5 @@
 import { useBegin, useHud, useProgress, useRoute, useSettings } from '@/app/ServicesContext';
+import { COSMETIC_BY_ID } from '@/config/progression';
 import { Button, Wordmark } from '@/ui/components/common';
 
 const MODE_LABEL = { webcam: 'Webcam: pinch to draw', mouse: 'Mouse: hold and drag', touch: 'Touch: drag a finger' } as const;
@@ -14,6 +15,7 @@ export function MainMenu() {
     <div className="menu">
       <header className="menu__hero">
         <Wordmark />
+        <p className="menu__title" aria-label={`Title: ${COSMETIC_BY_ID[progress.selected.title]?.name ?? 'Apprentice'}`}>✦ {COSMETIC_BY_ID[progress.selected.title]?.name ?? 'Apprentice'} ✦</p>
         <p className="menu__tagline">Your hand draws the magic. Your drawing determines the spell. Your spell changes the world.</p>
       </header>
       <nav className="menu__nav" aria-label="Main menu">

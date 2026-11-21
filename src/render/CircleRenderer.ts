@@ -69,7 +69,7 @@ export class CircleRenderer {
     ctx.save();
     ctx.globalCompositeOperation = profile.glow ? 'lighter' : 'source-over';
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (profile.glow) { ctx.shadowColor = rgba(rgb, 0.9); ctx.shadowBlur = 14 + 10 * q; }
+    if (profile.blur) { ctx.shadowColor = rgba(rgb, 0.9); ctx.shadowBlur = 10 + 8 * q; }
 
     // 1. The player's stroke becomes the ring.
     ctx.strokeStyle = rgba(rgb, 0.95 * fade); ctx.lineWidth = 3.2 - morph * 1.2;

@@ -1,7 +1,7 @@
 import type { AudioEngine } from '@/audio/AudioEngine';
 import { soundsForEvent } from '@/audio/gameAudio';
 import { COSMETIC_BY_ID, type Cosmetic } from '@/config/progression';
-import { SPELLS, type SpellId } from '@/config/spells';
+import { SPELLS, SPELL_FOR_ELEMENT, type SpellId } from '@/config/spells';
 import { WARDEN } from '@/config/balance';
 import type { Stroke, StrokePoint } from '@/input/types';
 import type { StrokeRecognizer } from '@/recognizer/StrokeRecognizer';
@@ -35,7 +35,7 @@ export interface HudState {
   combo: number; comboRemaining: number;
   recovery: number;
   intermission: number;
-  boss: { hp: number; max: number; name: string; sealPct: number; opening: boolean } | null;
+  boss: { hp: number; max: number; name: string; sealPct: number; sealSpell: SpellId | null; opening: boolean } | null;
   tutorial: boolean;
   banner: Banner | null;
   feedback: Feedback | null;
@@ -304,7 +304,7 @@ export class SessionController {
       combo: g?.combo.multiplier ?? 1, comboRemaining: g && g.combo.chain > 0 ? g.combo.remaining(g.time) / 4 : 0,
       recovery: g ? Math.min(1, g.recoveryRemaining / 0.45) : 0,
       intermission: g?.waves.intermissionRemaining ?? 0,
-      boss: boss ? { hp: boss.hp, max: boss.maxHp, name: 'The Warden', sealPct: boss.boss && boss.boss.sealHp > 0 ? boss.boss.sealHp / maxSeal : 0, opening: (boss.boss?.openingTimer ?? 0) > 0 } : null,
+      boss: boss ? { hp: boss.hp, max: boss.maxHp, name: 'The Warden', sealPct: boss.boss && boss.boss.sealHp > 0 ? boss.boss.sealHp / maxSeal : 0, sealSpell: boss.boss && boss.boss.sealHp > 0 && boss.boss.sealElement ? SPELL_FOR_ELEMENT[boss.boss.sealElement] : null, opening: (boss.boss?.openingTimer ?? 0) > 0 } : null,
       tutorial: this.tutorialRun && (g?.wave ?? 0) <= 1,
       banner: this.banner, feedback: this.feedback, attempt: this.attempt,
       practice: this.mode === 'practice' ? { ...this.practice } : null,

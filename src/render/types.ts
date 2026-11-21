@@ -10,7 +10,10 @@ export interface RenderSettings {
 
 export interface QualityProfile {
   particleCap: number;
+  /** Additive blending for light effects (cheap). */
   glow: boolean;
+  /** Canvas shadowBlur halos (expensive: the dominant rasterisation cost in software/low-end canvas). */
+  blur: boolean;
   dpr: number;
   stars: number;
   runeCount: number;
@@ -18,9 +21,9 @@ export interface QualityProfile {
 }
 
 export const QUALITY: Record<RenderQuality, QualityProfile> = {
-  high: { particleCap: 700, glow: true, dpr: 2, stars: 140, runeCount: 18, trailSegments: 160 },
-  medium: { particleCap: 320, glow: true, dpr: 1.5, stars: 80, runeCount: 12, trailSegments: 110 },
-  low: { particleCap: 110, glow: false, dpr: 1, stars: 36, runeCount: 8, trailSegments: 70 },
+  high: { particleCap: 700, glow: true, blur: true, dpr: 2, stars: 140, runeCount: 18, trailSegments: 160 },
+  medium: { particleCap: 320, glow: true, blur: false, dpr: 1.5, stars: 80, runeCount: 12, trailSegments: 110 },
+  low: { particleCap: 110, glow: false, blur: false, dpr: 1, stars: 36, runeCount: 8, trailSegments: 70 },
 };
 
 export interface TrailStyle { rgb: [number, number, number] }

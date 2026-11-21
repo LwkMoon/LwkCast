@@ -10,7 +10,7 @@ import { drawSpellGlyph, EnemyRenderer } from './EnemyRenderer';
 import { FloatingText } from './effects/FloatingText';
 import { ParticleSystem } from './ParticleSystem';
 import { TrailRenderer } from './TrailRenderer';
-import { QUALITY, hexToRgb, rgba, type DrawContext, type RenderQuality, type RenderSettings } from './types';
+import { QUALITY, hexToRgb, rgba, type DrawContext, type RenderSettings } from './types';
 
 export interface HandOverlay { landmarks: readonly Landmark[]; videoWidth: number; videoHeight: number; mirror: boolean }
 
@@ -47,7 +47,6 @@ export class CanvasRenderer {
   private shake = 0;
   private flash = 0;
   private wardFlash = 0;
-  private lastWard = WARD_MAX;
   private frameTimes: number[] = [];
 
   constructor(private canvas: HTMLCanvasElement, private source: SceneSource, settings: RenderSettings) {
@@ -94,7 +93,7 @@ export class CanvasRenderer {
   /** The stroke was completed but did not cast (unrecognised/rejected): fade it quietly. */
   fizzle(stroke: readonly StrokePoint[]): void { this.trail.endStroke(stroke, this.w, this.h, this.now); }
 
-  reset(): void { this.particles.clear(); this.circles.clear(); this.texts.clear(); this.trail.clear(); this.shake = 0; this.flash = 0; this.wardFlash = 0; this.lastWard = WARD_MAX; }
+  reset(): void { this.particles.clear(); this.circles.clear(); this.texts.clear(); this.trail.clear(); this.shake = 0; this.flash = 0; this.wardFlash = 0; }
 
   /** Turn simulation events into visual effects. */
   handleEvent(e: GameEvent): void {
@@ -157,7 +156,7 @@ export class CanvasRenderer {
     if (this.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${this.flash})`; ctx.fillRect(0, 0, w, h); }
     if (this.wardFlash > 0.01 && !this.settings.reducedMotion) { const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.9); g.addColorStop(0, 'rgba(255,60,80,0)'); g.addColorStop(1, `rgba(255,60,80,${0.35 * this.wardFlash})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
 
-    this.frameTimes.push(performance.now() - t0 + dt * 0); if (this.frameTimes.length > 120) this.frameTimes.shift();
+    this.frameTimes.push(performance.now() - t0); if (this.frameTimes.length > 120) this.frameTimes.shift();
   }
 
   private drawWorld(dc: DrawContext, engine: GameEngine): void {
@@ -201,7 +200,6 @@ export class CanvasRenderer {
   private drawWard(dc: DrawContext, engine: GameEngine | null): void {
     if (!engine) return;
     const { ctx, w, h, now } = dc;
-    if (engine.ward < this.lastWard) this.lastWard = engine.ward; else this.lastWard = engine.ward;
     const y = WARD_Y * h;
     const segW = (w * 0.9) / WARD_MAX;
     const x0 = w * 0.05;
@@ -211,7 +209,7 @@ export class CanvasRenderer {
       const a = x0 + i * segW + 8, b = x0 + (i + 1) * segW - 8;
       ctx.strokeStyle = alive ? `rgba(160,190,255,${0.8 + 0.1 * Math.sin(now * 2 + i)})` : 'rgba(90,70,110,0.45)';
       ctx.lineWidth = alive ? 5 : 2;
-      if (alive && dc.profile.glow) { ctx.shadowColor = 'rgba(140,170,255,0.9)'; ctx.shadowBlur = 16; }
+      if (alive && dc.profile.blur) { ctx.shadowColor = 'rgba(140,170,255,0.9)'; ctx.shadowBlur = 16; }
       ctx.beginPath(); ctx.moveTo(a, y); ctx.quadraticCurveTo((a + b) / 2, y - 14, b, y); ctx.stroke(); ctx.shadowBlur = 0;
       if (!alive) { ctx.strokeStyle = 'rgba(255,100,120,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo((a + b) / 2 - 12, y - 8); ctx.lineTo((a + b) / 2, y + 4); ctx.lineTo((a + b) / 2 + 14, y - 6); ctx.stroke(); }
     }
@@ -251,14 +249,6 @@ export class CanvasRenderer {
     for (const [a, b] of HAND_BONES) { const p = pts[a], q = pts[b]; if (!p || !q) continue; ctx.beginPath(); ctx.moveTo(p.x * w, p.y * h); ctx.lineTo(q.x * w, q.y * h); ctx.stroke(); }
     for (const p of pts) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 3, 0, TAU); ctx.fill(); }
     ctx.restore();
-  }
-
-  adaptQuality(): RenderQuality | null {
-    // Called periodically by the loop. Steps quality down when the renderer itself is slow.
-    const avg = this.averageFrameMs;
-    if (this.frameTimes.length < 90) return null;
-    if (avg > 9 && this.settings.quality !== 'low') return this.settings.quality === 'high' ? 'medium' : 'low';
-    return null;
   }
 
   dispose(): void { this.reset(); }
