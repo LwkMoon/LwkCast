@@ -1,6 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { SPELLS, type SpellId } from '@/config/spells';
 import { idealOutline } from '@/recognizer/templates';
+
+/** Typed inline CSS custom properties (React's CSSProperties does not know `--x` keys). */
+export const cssVars = (v: Record<`--${string}`, string>): CSSProperties => v as CSSProperties;
 
 export function Button({ children, onClick, kind = 'secondary', disabled, label, autoFocus, type = 'button' }: { children: ReactNode; onClick?: () => void; kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean; label?: string; autoFocus?: boolean; type?: 'button' | 'submit' }) {
   const ref = useRef<HTMLButtonElement>(null);

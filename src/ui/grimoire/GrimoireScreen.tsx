@@ -4,7 +4,7 @@ import { ELEMENT_WHEEL, RESISTANCE_FOR_WEAKNESS } from '@/config/elements';
 import { SPELLS, SPELL_FOR_ELEMENT, SPELL_LIST, type SpellId } from '@/config/spells';
 import { spellCost } from '@/config/balance';
 import { useProgress, useServices } from '@/app/ServicesContext';
-import { Button, Meter, SpellGlyph } from '@/ui/components/common';
+import { Button, Meter, SpellGlyph, cssVars } from '@/ui/components/common';
 
 type Tab = 'spells' | 'cosmetics' | 'achievements';
 const KIND_LABEL: Record<Exclude<CosmeticKind, 'achievement'>, string> = { trail: 'Trails', circle: 'Magic circles', rune: 'Rune styles', theme: 'Colour themes', title: 'Titles' };
@@ -37,12 +37,12 @@ function Spells({ sel, setSel }: { sel: SpellId; setSel: (s: SpellId) => void })
     <div className="spells">
       <ul className="spells__list" aria-label="Spells">
         {SPELL_LIST.map((x) => (
-          <li key={x.id}><button className={`spells__b ${sel === x.id ? 'is-on' : ''}`} aria-current={sel === x.id} style={{ ['--c' as never]: x.color }} onClick={() => setSel(x.id)}>
+          <li key={x.id}><button className={`spells__b ${sel === x.id ? 'is-on' : ''}`} aria-current={sel === x.id} style={cssVars({ '--c': x.color })} onClick={() => setSel(x.id)}>
             <SpellGlyph spell={x.id} size={44} /><span className="spells__n">{x.name}<small>{masteryRank(p.spells[x.id])}</small></span>
           </button></li>
         ))}
       </ul>
-      <article className="spell panel" style={{ ['--c' as never]: s.color }} aria-labelledby="spell-h">
+      <article className="spell panel" style={cssVars({ '--c': s.color })} aria-labelledby="spell-h">
         <div className="spell__art"><SpellGlyph spell={sel} size={150} label /></div>
         <div className="spell__body">
           <h2 id="spell-h" className="spell__name">{s.name}</h2>

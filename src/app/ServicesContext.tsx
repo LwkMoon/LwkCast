@@ -85,8 +85,7 @@ export function useBegin() {
     if (session.getHud().loading) return; // already starting: ignore repeat clicks
     const wantsCamera = save.getSettings().inputMode === 'webcam';
     if (wantsCamera) session.setLoading('Starting camera… allow access if your browser asks.');
-    let r;
-    try { r = await stage.startInput(); } finally { session.setLoading(null); }
+    const r = await stage.startInput().finally(() => session.setLoading(null));
     if (r.fellBack && r.message) session.notify(`${r.message} Playing with ${r.mode === 'touch' ? 'touch' : 'mouse'} instead.`);
     if (mode === 'rift') session.startRift(); else session.startPractice();
     go(mode === 'rift' ? 'play' : 'practice');

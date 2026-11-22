@@ -1,13 +1,13 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   // Relative base keeps the static build portable (Vercel root, sub-path, or file preview).
   base: './',
   plugins: [react()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  // Root-relative alias: no Node APIs needed in this file (the project deliberately has no @types/node).
+  resolve: { alias: { '@': '/src' } },
   build: {
     target: 'es2022',
     sourcemap: false,

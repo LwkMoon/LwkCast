@@ -1,6 +1,6 @@
 import { SPELL_LIST, SPELLS } from '@/config/spells';
 import { useBegin, useHud, useRoute, useServices, useSettings } from '@/app/ServicesContext';
-import { Button, Modal, SpellGlyph } from '@/ui/components/common';
+import { Button, Modal, SpellGlyph, cssVars } from '@/ui/components/common';
 import { CameraBadge } from './PlayScreen';
 
 const STATUS_TEXT: Record<string, string> = {
@@ -47,7 +47,7 @@ export function PracticeScreen() {
       <div className="practice__panel panel" aria-label="Practice controls">
         <div className="practice__pick" role="radiogroup" aria-label="Target spell">
           {SPELL_LIST.map((s) => (
-            <button key={s.id} role="radio" aria-checked={p.target === s.id} className={`pick ${p.target === s.id ? 'is-on' : ''}`} style={{ ['--c' as never]: s.color }} onClick={() => session.setPracticeTarget(s.id)}>
+            <button key={s.id} role="radio" aria-checked={p.target === s.id} className={`pick ${p.target === s.id ? 'is-on' : ''}`} style={cssVars({ '--c': s.color })} onClick={() => session.setPracticeTarget(s.id)}>
               <SpellGlyph spell={s.id} size={34} />
               <span>{s.name}</span>
             </button>

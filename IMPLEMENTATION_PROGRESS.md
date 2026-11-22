@@ -79,6 +79,10 @@ Legend: ✅ done and verified as described · 🟡 done, verification limited (s
 8. Hand tracking needs the model file at build time (`scripts/fetch-vendor.mjs` downloads it); without it webcam mode reports an error and mouse/touch still work.
 9. `legacy/` holds the original v0.2.0 prototype sources for reference; it is not part of the build.
 
+## First real-machine build (reported by the owner)
+
+`npm run build` on a real install failed with two type errors that the stand-in typings in the build sandbox had hidden: `tests/e2e/helpers.ts` (`Input.dispatchTouchEvent` needs a union type, not `string`) and `vite.config.ts` (imported `node:url` with no Node typings). Both are fixed (the config no longer uses any Node API). Two further spots that real `@types/react` would have rejected were fixed pre-emptively (inline CSS custom properties now go through a typed `cssVars` helper; an untyped `let` across `try/finally` in `useBegin`), `WebWorker` was dropped from the `lib` list, and the E2E files are now type-checked here against the **real** Playwright typings (`tools/offline-verify/tsconfig.e2e.json`; a negative control reproduces the original error). Still not checkable here: real `@types/react` and Vitest typings.
+
 ## Verification method (honest account)
 
 Unit tests: `tools/offline-verify/run-tests.mjs` (esbuild + a Vitest-API shim). Type check: TypeScript 6.0.3 with stand-in typings (`tools/offline-verify/tsconfig.json`). E2E: the real Playwright runner against an esbuild bundle (MediaPipe stubbed to fail like a missing model) with Chromium's fake camera device. Several real bugs were found only by running the actual build in a browser and fixed (unbound `subscribe`, lost camera-fallback notice, strokes swallowed by UI panels, boss seal glyph off-screen, HUD covering the ward, no loading feedback during camera start-up, dropped guidance text, broken Auto-quality metric, `shadowBlur` cost).

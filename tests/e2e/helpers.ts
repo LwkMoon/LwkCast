@@ -15,7 +15,7 @@ export async function draw(page: Page, path: P[], opts: { steps?: number; pointe
   dense.push(path[path.length - 1]!);
   if (opts.pointer === 'touch') {
     const cdp = await page.context().newCDPSession(page);
-    const send = (type: string, p?: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
     await send('touchStart', pt(dense[0]!));
     for (const d of dense.slice(1)) await send('touchMove', pt(d));
     await send('touchEnd');

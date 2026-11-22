@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { SPELL_LIST, SPELLS } from '@/config/spells';
 import { spellCost } from '@/config/balance';
 import { isCameraLive, useBegin, useHud, useRoute, useServices, useSettings, useTracking } from '@/app/ServicesContext';
-import { Button, Meter, Modal, SpellGlyph } from '@/ui/components/common';
+import { Button, Meter, Modal, SpellGlyph, cssVars } from '@/ui/components/common';
 
 export function CameraBadge() {
   const t = useTracking();
@@ -108,7 +108,7 @@ function Hud() {
         </div>
         <ul className="spellbar" aria-label="Spell reference">
           {SPELL_LIST.map((s) => (
-            <li key={s.id} className={`spellbar__i ${mana < spellCost(s.id) ? 'is-low' : ''}`} style={{ ['--c' as never]: s.color }} title={`${s.name}: ${s.drawHint}. ${s.role}`}>
+            <li key={s.id} className={`spellbar__i ${mana < spellCost(s.id) ? 'is-low' : ''}`} style={cssVars({ '--c': s.color })} title={`${s.name}: ${s.drawHint}. ${s.role}`}>
               <SpellGlyph spell={s.id} size={34} />
               <span className="spellbar__n">{s.name}</span>
               <span className="spellbar__c">{spellCost(s.id)}</span>
