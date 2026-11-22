@@ -50,7 +50,7 @@
 
 ## Persistence
 
-Two keys: `sigil:progress` and `sigil:settings` (versioned, sanitised field-by-field, never throws). Legacy `lwkcast1` is migrated once (scores, wave, per-spell casts/accuracy/power, tutorial flag, selected trail; earned trails re-granted) and left in place; explicit reset removes it too. Corrupt JSON is backed up under `<key>:corrupt` and replaced with defaults. If `localStorage` throws, an in-memory store takes over and the UI says progress is not being saved. Unlocks are set-based (`newlyUnlocked`), so jumping from 29 to 640 casts still grants every threshold passed.
+Two keys: `lwkcast:progress` and `lwkcast:settings` (versioned, sanitised field-by-field, never throws). Legacy `lwkcast1` is migrated once (scores, wave, per-spell casts/accuracy/power, tutorial flag, selected trail; earned trails re-granted) and left in place; explicit reset removes it too. Corrupt JSON is backed up under `<key>:corrupt` and replaced with defaults. If `localStorage` throws, an in-memory store takes over and the UI says progress is not being saved. Unlocks are set-based (`newlyUnlocked`), so jumping from 29 to 640 casts still grants every threshold passed.
 
 ## Performance design
 

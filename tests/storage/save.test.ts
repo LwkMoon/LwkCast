@@ -26,7 +26,7 @@ describe('save: fresh', () => {
   });
 });
 
-describe('save: migration from LwkCast', () => {
+describe('save: migration from the v0.2 prototype (lwkcast1)', () => {
   it('imports scores, spell stats and tutorial flag from lwkcast1', () => {
     const s = new MemoryStorage(); s.setItem(LEGACY_KEY, JSON.stringify(LEGACY));
     const m = new SaveManager(s);
@@ -50,7 +50,7 @@ describe('save: migration from LwkCast', () => {
     new SaveManager(s);
     expect(s.getItem(PROGRESS_KEY)).not.toBeNull();
     expect(s.getItem(LEGACY_KEY)).not.toBeNull();
-    s.setItem(LEGACY_KEY, JSON.stringify({ ...LEGACY, b: 1 })); // a stale legacy key must not overwrite newer Sigil data
+    s.setItem(LEGACY_KEY, JSON.stringify({ ...LEGACY, b: 1 })); // a stale legacy key must not overwrite newer LwkCast data
     const m2 = new SaveManager(s);
     expect(m2.status.migrated).toBe(false);
     expect(m2.getProgress().stats.bestScore).toBe(4210);

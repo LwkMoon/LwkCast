@@ -1,8 +1,8 @@
-# Sigil
+# LwkCast
 
 **Your hand draws the magic. Your drawing determines the spell. Your spell changes the world.**
 
-Sigil is a browser fantasy action game. Pinch your thumb and index finger in front of your webcam and draw a symbol in the air: a triangle, a spiral, an S, a square, a zigzag, or the single-stroke Null glyph. The game recognises it, grades how cleanly you drew it, turns your stroke into an animated magic circle and casts the spell at the enemies marching on your ward.
+LwkCast is a browser fantasy action game. Pinch your thumb and index finger in front of your webcam and draw a symbol in the air: a triangle, a spiral, an S, a square, a zigzag, or the single-stroke Null glyph. The game recognises it, grades how cleanly you drew it, turns your stroke into an animated magic circle and casts the spell at the enemies marching on your ward.
 
 It also plays with a mouse or a touchscreen. All three inputs go through one shared stroke pipeline.
 
@@ -71,9 +71,9 @@ This is how it is actually implemented:
 
 - The camera starts only after you press a button that says so (or start a game in webcam mode). It is released when you leave the game, settings or calibration screen. A "Camera on" indicator shows whenever a stream is live.
 - Frames go from the `<video>` element straight into the local MediaPipe model and are discarded. Nothing is recorded or sent.
-- Sigil is a static site with no backend; there is nothing to upload to. The E2E suite asserts that every request is same-origin and none is a POST.
+- LwkCast is a static site with no backend; there is nothing to upload to. The E2E suite asserts that every request is same-origin and none is a POST.
 - Calibration samples a 32×24 copy of the frame to measure brightness; the pixels are not stored.
-- Progress and settings live in `localStorage` (`sigil:progress`, `sigil:settings`). Old `lwkcast1` saves are migrated automatically.
+- Progress and settings live in `localStorage` (`lwkcast:progress`, `lwkcast:settings`). Old `lwkcast1` saves are migrated automatically.
 
 ## Architecture
 
@@ -82,7 +82,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: `input/` adapters em
 ```
 src/  app/ input/ recognizer/ game/ render/ audio/ storage/ ui/ config/ utils/
 tests/  input/ recognizer/ game/ storage/ audio/ e2e/
-legacy/   the original LwkCast v0.2.0 sources, kept for reference
+legacy/   the original vanilla-JS v0.2.0 prototype sources, kept for reference
 ```
 
 ## Deployment (Vercel)

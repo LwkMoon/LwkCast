@@ -1,5 +1,5 @@
 // Minimal Vitest-API-compatible shim. ONLY for environments with no npm registry access.
-// Real runs use Vitest (`npm test`). Supports the subset of the API that Sigil's tests use.
+// Real runs use Vitest (`npm test`). Supports the subset of the API that LwkCast's tests use.
 import { isDeepStrictEqual, inspect } from 'node:util';
 
 const suites = [];

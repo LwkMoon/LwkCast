@@ -14,16 +14,16 @@ test.describe('camera allowed (fake device)', () => {
     const requests: Array<{ url: string; method: string }> = []; page.on('request', (r) => requests.push({ url: r.url(), method: r.method() }));
     await page.goto('/');
     // opening the app and menus never touches the camera
-    expect(await page.evaluate(() => (window as any).__sigil.webcam.cameraActive)).toBe(false);
+    expect(await page.evaluate(() => (window as any).__lwkcast.webcam.cameraActive)).toBe(false);
     await page.getByRole('button', { name: 'Settings' }).click();
-    expect(await page.evaluate(() => (window as any).__sigil.webcam.cameraActive)).toBe(false);
+    expect(await page.evaluate(() => (window as any).__lwkcast.webcam.cameraActive)).toBe(false);
     // instrument getUserMedia to observe every track
     await page.evaluate(() => { const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); (window as any).__tracks = []; navigator.mediaDevices.getUserMedia = async (c) => { const s = await orig(c); (window as any).__tracks.push(...s.getTracks()); return s; }; });
     await page.getByRole('button', { name: 'Turn camera on' }).click();
     // The model cannot load in the offline build: the player must be told, in words, with a way forward.
     await expect(page.locator('.notice').filter({ hasText: /Hand-tracking model failed/ })).toBeVisible({ timeout: 15000 });
     await expect(page.locator('.notice')).toContainText(/mouse and touch still work/i);
-    const state = await page.evaluate(() => ({ active: (window as any).__sigil.webcam.cameraActive, tracks: (window as any).__tracks.map((t: MediaStreamTrack) => t.readyState), src: (document.querySelector('.stage__video') as HTMLVideoElement).srcObject }));
+    const state = await page.evaluate(() => ({ active: (window as any).__lwkcast.webcam.cameraActive, tracks: (window as any).__tracks.map((t: MediaStreamTrack) => t.readyState), src: (document.querySelector('.stage__video') as HTMLVideoElement).srcObject }));
     expect(state.tracks.length).toBeGreaterThan(0); expect(state.tracks.every((s: string) => s === 'ended')).toBe(true); // camera light off
     expect(state.active).toBe(false); expect(state.src).toBeNull();
     // the app is still playable with the mouse
@@ -35,9 +35,9 @@ test.describe('camera allowed (fake device)', () => {
   });
 
   test('starting Rift Defense in webcam mode prompts only after the click and falls back with a visible notice', async ({ page }) => {
-    await page.addInitScript(() => { localStorage.clear(); localStorage.setItem('sigil:settings', JSON.stringify({ version: 1, inputMode: 'webcam' })); });
+    await page.addInitScript(() => { localStorage.clear(); localStorage.setItem('lwkcast:settings', JSON.stringify({ version: 1, inputMode: 'webcam' })); });
     await page.goto('/');
-    expect(await page.evaluate(() => (window as any).__sigil.webcam.cameraActive)).toBe(false);
+    expect(await page.evaluate(() => (window as any).__lwkcast.webcam.cameraActive)).toBe(false);
     await page.getByRole('button', { name: 'Rift Defense' }).click();
     await expect(page.getByLabel(/Ward integrity/)).toBeVisible({ timeout: 15000 });
     await expect(page.locator('.toast')).toContainText(/instead/i, { timeout: 15000 });

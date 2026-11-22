@@ -27,14 +27,14 @@ export function SpellGlyph({ spell, size = 64, label = false }: { spell: SpellId
 
 export function Wordmark({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
   return (
-    <div className={`wordmark wordmark--${size}`} role="img" aria-label="Sigil">
+    <div className={`wordmark wordmark--${size}`} role="img" aria-label="LwkCast">
       <svg className="wordmark__ring" viewBox="0 0 200 200" aria-hidden="true">
         <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity=".5" />
         <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" strokeWidth=".6" strokeDasharray="3 7" strokeOpacity=".6" />
         <path d="M100 18 L172 142 L28 142 Z M100 182 L28 58 L172 58 Z" fill="none" stroke="currentColor" strokeWidth=".8" strokeOpacity=".55" />
         {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return <line key={i} x1={100 + Math.cos(a) * 92} y1={100 + Math.sin(a) * 92} x2={100 + Math.cos(a) * 97} y2={100 + Math.sin(a) * 97} stroke="currentColor" strokeWidth="1" strokeOpacity=".7" />; })}
       </svg>
-      <span className="wordmark__text" aria-hidden="true">SIGIL</span>
+      <span className="wordmark__text" aria-hidden="true">LWKCAST</span>
     </div>
   );
 }

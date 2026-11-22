@@ -2,8 +2,8 @@ import { COSMETIC_BY_ID, DEFAULT_SELECTION, type SelectionKind, type SpellRecord
 import { SPELL_IDS, type SpellId } from '@/config/spells';
 import type { InputMode } from '@/input/types';
 
-export const PROGRESS_KEY = 'sigil:progress';
-export const SETTINGS_KEY = 'sigil:settings';
+export const PROGRESS_KEY = 'lwkcast:progress';
+export const SETTINGS_KEY = 'lwkcast:settings';
 export const LEGACY_KEY = 'lwkcast1';
 export const SAVE_VERSION = 1;
 

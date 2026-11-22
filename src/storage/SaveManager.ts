@@ -15,7 +15,7 @@ export interface StorageLike {
 export function getBrowserStorage(): StorageLike | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null;
-    const probe = '__sigil_probe__';
+    const probe = '__lwkcast_probe__';
     window.localStorage.setItem(probe, '1');
     window.localStorage.removeItem(probe);
     return window.localStorage;
@@ -34,7 +34,7 @@ export class MemoryStorage implements StorageLike {
 const LEGACY_TRAIL_IDS = ['trail-astral', 'trail-gilded', 'trail-tidal', 'trail-ember', 'trail-rift'];
 
 /**
- * Convert an original LwkCast `lwkcast1` save into Sigil progress.
+ * Convert a v0.2 prototype `lwkcast1` save into the current versioned progress format.
  * Legacy shape: { v, b: bestScore, w: bestWave, tr: trailIndex, tut, cal, sp: [{ c: casts, b: bestAccuracy, p: bestPower }] }
  */
 export function migrateLegacy(raw: unknown): ProgressSave | null {
@@ -71,7 +71,7 @@ export interface SaveStatus {
   persistent: boolean;
   /** True when corrupted data was found and replaced with defaults (the raw text is kept under a backup key). */
   recovered: boolean;
-  /** True when a legacy LwkCast save was imported on this load. */
+  /** True when a legacy v0.2 (`lwkcast1`) save was imported on this load. */
   migrated: boolean;
   lastError: string | null;
 }
@@ -124,7 +124,7 @@ export class SaveManager {
       this.applyUnlocks(p);
       return p;
     }
-    // No Sigil save yet: import a legacy LwkCast save if one exists. The legacy key is left in place.
+    // No versioned save yet: import a legacy v0.2 (`lwkcast1`) save if one exists. The legacy key is left in place.
     const legacy = this.readJson(LEGACY_KEY);
     if (legacy && legacy.ok) {
       const migrated = migrateLegacy(legacy.value);

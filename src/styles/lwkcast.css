@@ -1,4 +1,4 @@
-/* ======================= Sigil design system ======================= */
+/* ======================= LwkCast design system ======================= */
 :root {
   --bg: #060917; --bg2: #0b1030; --ink: #e9ecff; --muted: #a9b1dc; --gold: #d9bc6b; --gold-soft: rgba(217, 188, 107, .35);
   --accent-rgb: 124, 140, 255; --accent: rgb(var(--accent-rgb));
@@ -63,15 +63,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu__title { font: 600 .85rem var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
 .menu__tagline { max-width: 34rem; font: italic 400 clamp(1rem, 2.4vw, 1.25rem)/1.5 var(--display); color: var(--muted); }
 .menu__nav { display: grid; gap: 12px; width: min(340px, 90vw); }
-.menu__nav .btn { min-height: clamp(44px, 6.4vh, 52px); font-size: 1.05rem; }
+.menu__nav .btn { min-height: clamp(44px, 5.8vh, 52px); font-size: 1.05rem; }
 .menu__loading { min-height: 1.4em; margin-top: -8px; color: var(--gold); font-weight: 600; }
+.menu__loading:empty { min-height: 0; height: 0; margin: 0; } /* stays in the DOM as a live region, takes no space when idle */
 .menu__input { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .menu__foot { color: var(--muted); font-size: .9rem; display: flex; gap: 8px; align-items: center; }
 .wordmark { position: relative; display: grid; place-items: center; color: var(--gold); }
-.wordmark--lg { width: min(70vw, 34vh, 300px); min-width: 150px; aspect-ratio: 1; }
+.wordmark--lg { --ring: max(150px, min(70vw, 30vh, 300px)); width: var(--ring); aspect-ratio: 1; }
+.wordmark--lg .wordmark__text { font-size: calc(var(--ring) * 0.125); } /* sized from the ring, so the name always fits inside it */
 .wordmark--sm { width: 90px; aspect-ratio: 1; }
 .wordmark__ring { position: absolute; inset: 0; animation: spin 90s linear infinite; filter: drop-shadow(0 0 10px rgba(217, 188, 107, .35)); }
-.wordmark__text { position: relative; font: 600 clamp(2.4rem, 9vw, 3.6rem)/1 var(--display); letter-spacing: .32em; padding-left: .32em; color: var(--ink); text-shadow: 0 0 24px rgba(var(--accent-rgb), .7), 0 0 2px var(--gold); }
+.wordmark__text { position: relative; font: 600 1.9rem/1 var(--display); letter-spacing: .18em; padding-left: .18em; white-space: nowrap; color: var(--ink); text-shadow: 0 0 24px rgba(var(--accent-rgb), .7), 0 0 2px var(--gold); }
 
 /* ---------- HUD ---------- */
 .hud { position: absolute; inset: 0; padding: inherit; display: flex; flex-direction: column; justify-content: space-between; }
@@ -207,6 +209,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .check { grid-template-columns: 30px 1fr; } .check__m { grid-column: 2; } .results__grid { grid-template-columns: 1fr 1fr; }
   .practice { grid-template-rows: auto auto 1fr; } .practice__result { align-self: end; } .cam-badge__sub { display: none; } .toasts { bottom: calc(max(12px, var(--safe-b)) + 170px); }
 }
+@media (max-height: 700px) { .menu__title { display: none; } .menu__tagline { font-size: .95rem; } .menu { padding: 0; } }
+@media (max-height: 620px) { .menu__tagline { display: none; } }
 @media (max-height: 520px) and (orientation: landscape) { .hud__center { top: 18%; } .tutorial { display: none; } .menu { gap: 10px; } .wordmark--lg { width: 130px; } .menu__title { font: 600 .85rem var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
 .menu__tagline { display: none; } }
 @media (forced-colors: active) { .btn, .chip, .panel { border-color: CanvasText; } }

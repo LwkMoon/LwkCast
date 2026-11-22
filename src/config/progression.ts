@@ -118,7 +118,7 @@ const C = (id: string, kind: CosmeticKind, name: string, description: string, co
   ({ id, kind, name, description, condition, ...(rgb ? { rgb } : {}) });
 
 export const COSMETICS: Cosmetic[] = [
-  // Trails (the first five mirror the original LwkCast unlock ladder so migrated saves keep their rewards)
+  // Trails (the first five mirror the v0.2 prototype's unlock ladder so migrated saves keep their rewards)
   C('trail-astral', 'trail', 'Astral', 'Pale violet starlight.', { kind: 'always' }, [215, 200, 255]),
   C('trail-gilded', 'trail', 'Gilded', 'Liquid gold.', { kind: 'casts', n: 30 }, [255, 214, 130]),
   C('trail-tidal', 'trail', 'Tidal', 'Cold cyan current.', { kind: 'casts', n: 100 }, [120, 235, 255]),
@@ -131,7 +131,7 @@ export const COSMETICS: Cosmetic[] = [
   C('circle-mandala', 'circle', 'Mandala', 'Eight-fold petal geometry.', { kind: 'score', n: 5000 }),
   C('circle-eclipse', 'circle', 'Eclipse', 'A black sun ringed in gold.', { kind: 'bosses', n: 1 }),
   // Rune styles
-  C('rune-sigil', 'rune', 'Sigil', 'Clean angular runes.', { kind: 'always' }),
+  C('rune-sigil', 'rune', 'Angular', 'Clean angular runes.', { kind: 'always' }),
   C('rune-celestial', 'rune', 'Celestial', 'Constellation-line runes.', { kind: 'casts', n: 60 }),
   C('rune-glyphic', 'rune', 'Glyphic', 'Old-script runes.', { kind: 'mastery', rank: 'Master', spells: 1 }),
   // Colour themes

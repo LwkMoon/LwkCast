@@ -2,11 +2,11 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
-await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('sigil:progress', JSON.stringify({ version: 1, tutorialDone: true })); localStorage.setItem('sigil:settings', JSON.stringify({ version: 1, graphics: { quality: 'high', motion: 'full', showDiagnostics: false } })); } });
+await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('lwkcast:progress', JSON.stringify({ version: 1, tutorialDone: true })); localStorage.setItem('lwkcast:settings', JSON.stringify({ version: 1, graphics: { quality: 'high', motion: 'full', showDiagnostics: false } })); } });
 await page.goto('' + (process.env.BASE_URL ?? 'http://localhost:4173/') + ''); await page.getByRole('button', { name: 'Rift Defense' }).click(); await page.waitForTimeout(500);
 for (const q of ['high', 'medium', 'low']) {
   const r = await page.evaluate(async (q) => {
-    const s = window.__sigil; s.save.updateSettings((x) => { x.graphics.quality = q; });
+    const s = window.__lwkcast; s.save.updateSettings((x) => { x.graphics.quality = q; });
     const g = s.session.engine; g.waves.timer = 1e9; g.enemies.length = 0; g.ward = 99;
     const kinds = ['hollow', 'ravager', 'channeler', 'bulwark']; for (let i = 0; i < 14; i++) { const e = g.spawn(kinds[i % 4], 0.08 + (i / 14) * 0.84, {}); e.y = 0.12 + (i % 5) * 0.1; e.slowUntil = 1e9; e.slowFactor = 0.01; if (e.kind === 'channeler') { e.mode = 'channel'; e.modeTimer = 3; } }
     const spells = ['cinder', 'undertow', 'gale', 'stoneward', 'arcflash', 'null']; const samples = []; let n = 0; const t0 = performance.now();

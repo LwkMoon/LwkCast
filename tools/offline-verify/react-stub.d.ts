@@ -1,5 +1,5 @@
 // Offline stand-ins for react / react-dom types (the real @types/react is not installed in this sandbox).
-// Deliberately permissive: they exist only so Sigil's own code can be strictly typechecked here.
+// Deliberately permissive: they exist only so LwkCast's own code can be strictly typechecked here.
 declare module 'react' {
   export type ReactNode = any;
   export type CSSProperties = Record<string, any>;

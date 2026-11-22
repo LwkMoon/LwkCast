@@ -1,5 +1,7 @@
 # Implementation progress
 
+_Product name: **LwkCast** (the interim name "Sigil" was reverted at the owner's request; the `legacy/` folder and the `lwkcast1` migration are unchanged). Save keys are now `lwkcast:progress` and `lwkcast:settings`._
+
 Legend: ✅ done and verified as described · 🟡 done, verification limited (see note) · ❌ not done
 
 **Environment constraint that shaped verification:** no npm registry access, no webcam, one headless Chromium. Vite, Vitest and `@mediapipe/tasks-vision` could not be installed or run; see "Verification method" at the end.
@@ -15,7 +17,7 @@ Legend: ✅ done and verified as described · 🟡 done, verification limited (s
 | 1.5 | Casting transaction order | ✅ | `game/SpellManager.ts` | Tests: inactive/no-mana/recovering/no-target/invalid reject without counting; once-only counting through frames |
 | 1.6 | Audio: volume vs mute, unlock, suspend/resume, cleanup | 🟡 | `audio/*` | 24 tests with a fake `AudioContext` (nodes return to baseline, caps, ambient lifecycle, mute independence); `M` and slider verified in E2E. **Audible output not verified** → M6 |
 | 1.7 | Calibration from real tracking data | 🟡 | `input/calibration.ts`, `ui/settings/CalibrationScreen.tsx` | 9 analyzer tests (lighting from pixels, visibility, distance, pinch must be observed open AND closed, stability, readiness, persisted recommendation). Live camera loop not run → M2 |
-| 1.8 | Progression thresholds + versioned storage | ✅ | `config/progression.ts`, `storage/*` | 25 tests: set-based threshold crossing, LwkCast migration, corruption backup, missing fields, storage unavailable, reset |
+| 1.8 | Progression thresholds + versioned storage | ✅ | `config/progression.ts`, `storage/*` | 25 tests: set-based threshold crossing, v0.2 (`lwkcast1`) migration, corruption backup, missing fields, storage unavailable, reset |
 
 ## Phase 2: Architecture
 
@@ -27,7 +29,7 @@ Legend: ✅ done and verified as described · 🟡 done, verification limited (s
 | 2.4 | Webcam subsystem | 🟡 | Permission-after-gesture, loading states, hysteresis, One Euro, either hand, mirroring, grace period, stroke cancel, track/model cleanup, denied recovery all implemented; pure parts unit-tested. **Worker inference NOT implemented** (documented decision, throttled `requestVideoFrameCallback` loop instead). MediaPipe API usage written from knowledge of `@mediapipe/tasks-vision`, never executed against the real package |
 | 2.5 | Simulation independent of rendering, fixed step | ✅ | `game/GameEngine.ts`; 30 vs 144 fps equivalence, determinism, pause freeze tests |
 | 2.6 | React chrome, canvas for the world, no per-frame React | ✅ | 10 Hz HUD snapshot via `useSyncExternalStore` |
-| 2.7 | Test foundation | 🟡 | 247 Vitest-API tests + 19 Playwright E2E; run through the shim/offline config, not by Vitest itself |
+| 2.7 | Test foundation | 🟡 | 247 Vitest-API tests + 20 Playwright E2E; run through the shim/offline config, not by Vitest itself |
 
 ## Phase 3: The game
 
@@ -62,7 +64,7 @@ Legend: ✅ done and verified as described · 🟡 done, verification limited (s
 
 **Recognition** (synthetic, held-out seed 9001, 1200 strokes per level, 400 negatives): clean 100.0%, deliberate 98.8%, sloppy 82.4%; false positives 0.0 / 1.0 / 0.8%; ambiguous 0.4% and rejected 0.8% at deliberate noise; per-spell and confusion data in docs/RECOGNITION.md. Latency (Node, 300 strokes): mean 5.4 ms, p95 8.3 ms, max ~18 ms.
 **Webcam vs raw geometry** (same strokes as 30 fps landmark frames through the real processor): 97.2% vs 99.4% correct, mean quality −1.8 (default smoothing).
-**Tests:** 247 unit (audio 24, combat 28, engine 59, session 21, calibration 9, input 37, recognizer 36, benchmark 7, human 1, storage 25) · 19 E2E (+2 mobile-only specs skipped in the desktop project by design) · strict typecheck clean.
+**Tests:** 247 unit (audio 24, combat 28, engine 59, session 21, calibration 9, input 37, recognizer 36, benchmark 7, human 1, storage 25) · 20 E2E (+2 mobile-only specs skipped in the desktop project by design) · strict typecheck clean.
 **Rendering** (headless Chromium, software-rasterised, 1280×720, stress scene: 14 enemies and a magic circle every ~0.45 s; this is NOT a user's GPU): High 14.8 fps / Medium 57.1 / Low 56.3; JS draw time 1.1–2.0 ms in all three, so cost is rasterisation (`shadowBlur`). Auto started at High and settled on Medium at 60 fps within ~1 s. Offline production bundle: 369 KB total including React (esbuild, not Vite).
 
 ## Known limitations and genuinely unfinished work
@@ -75,7 +77,7 @@ Legend: ✅ done and verified as described · 🟡 done, verification limited (s
 6. Untested: Firefox, Safari, Edge, iOS, Android, screen readers, high-contrast mode, audible audio, real GPU performance.
 7. Not deployed to Vercel; the 20 s gameplay video is not recorded.
 8. Hand tracking needs the model file at build time (`scripts/fetch-vendor.mjs` downloads it); without it webcam mode reports an error and mouse/touch still work.
-9. `legacy/` holds the original LwkCast sources for reference; it is not part of the build.
+9. `legacy/` holds the original v0.2.0 prototype sources for reference; it is not part of the build.
 
 ## Verification method (honest account)
 

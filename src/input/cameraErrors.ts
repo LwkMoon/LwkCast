@@ -12,7 +12,7 @@ export interface CameraProblem {
 export function classifyCameraError(err: unknown, secureContext = true): CameraProblem {
   const name = (err as { name?: string } | null)?.name ?? '';
   if (!secureContext) {
-    return { state: 'unavailable', message: 'Camera needs a secure connection.', hint: 'Open Sigil over https:// (or http://localhost). Mouse and touch still work.' };
+    return { state: 'unavailable', message: 'Camera needs a secure connection.', hint: 'Open LwkCast over https:// (or http://localhost). Mouse and touch still work.' };
   }
   switch (name) {
     case 'NotAllowedError':

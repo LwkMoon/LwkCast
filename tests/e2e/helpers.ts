@@ -28,6 +28,5 @@ export async function draw(page: Page, path: P[], opts: { steps?: number; pointe
   await page.mouse.up();
 }
 
-/** Test hooks: the app exposes its services on window.__sigil (no secrets). */
-export const sigil = <T,>(page: Page, fn: (s: any) => T): Promise<T> => page.evaluate(fn as never, undefined as never) as Promise<T>; // eslint-disable-line @typescript-eslint/no-explicit-any
-export const call = <T,>(page: Page, src: string): Promise<T> => page.evaluate(`(() => { const s = window.__sigil; ${src} })()`) as Promise<T>;
+/** Test hooks: the app exposes its services on window.__lwkcast (no secrets). */
+export const call = <T,>(page: Page, src: string): Promise<T> => page.evaluate(`(() => { const s = window.__lwkcast; ${src} })()`) as Promise<T>;

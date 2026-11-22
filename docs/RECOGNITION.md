@@ -59,7 +59,7 @@ Synthetic strokes were re-expressed as hand-landmark frames at 30 fps and pushed
 
 1. Settings → enable **Developer mode**.
 2. Practice Chamber → select the spell you are about to draw → draw it.
-3. **Save sample (dev)** downloads `sigil-sample-<spell>-<time>.json` (`{label, source, viewport, points[]}`).
+3. **Save sample (dev)** downloads `lwkcast-sample-<spell>-<time>.json` (`{label, source, viewport, points[]}`).
 4. Put the files in `tests/recognizer/fixtures/human/`. `tests/recognizer/human.test.ts` picks them up automatically, prints per-spell accuracy and enforces an 80% regression floor. Then re-tune `QUALITY_ANCHORS`, `maxScore` and `rules.ts` against them.
 
 Tune against the data; never weaken a threshold only to make a number pass.

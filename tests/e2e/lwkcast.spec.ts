@@ -11,14 +11,14 @@ const errorsOf = (page: import('@playwright/test').Page) => {
   return errs;
 };
 
-test('1. opens Sigil: branded menu, no errors, every request is same-origin', async ({ page, baseURL }) => {
+test('1. opens LwkCast: branded menu, no errors, every request is same-origin', async ({ page, baseURL }) => {
   const errs = errorsOf(page); const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto('/');
-  await expect(page).toHaveTitle(/Sigil/);
+  await expect(page).toHaveTitle(/LwkCast/);
   await expect(page.getByRole('button', { name: 'Rift Defense' })).toBeVisible();
   for (const name of ['Practice Chamber', 'Grimoire', 'Settings', 'Privacy']) await expect(page.getByRole('button', { name })).toBeVisible();
-  await expect(page.locator('body')).not.toContainText(/lwkcast/i);
+  await expect(page.locator('body')).not.toContainText(/sigil/i); // no stale branding from the interim name
   expect(errs).toEqual([]);
   const foreign = requests.filter((u) => !u.startsWith(baseURL!) && !u.startsWith('data:') && !u.startsWith('blob:'));
   expect(foreign).toEqual([]);
@@ -37,7 +37,7 @@ test('2-5. Practice Chamber: draw a triangle, see recognition and accuracy, retu
   // a different glyph is recognised as itself, not forced to the target
   await draw(page, SQUARE); await expect(page.locator('.result__head')).toContainText('Stoneward');
   // Practice never touches records
-  const saved = await call<string | null>(page, "return localStorage.getItem('sigil:progress');");
+  const saved = await call<string | null>(page, "return localStorage.getItem('lwkcast:progress');");
   if (saved) { const p = JSON.parse(saved); expect(p.stats.sessions).toBe(0); expect(Object.values(p.spells).every((r: any) => r.casts === 0)).toBe(true); }
   await page.getByRole('button', { name: /Menu/ }).click(); await expect(page.getByRole('button', { name: 'Rift Defense' })).toBeVisible();
   expect(errs).toEqual([]);
@@ -65,7 +65,7 @@ test('6-12. Rift Defense: cast, pause freezes the world, resume, finish, results
   await expect(page.locator('.feedback')).toContainText('Cinder');
   await page.waitForTimeout(900);
   expect(await call<number>(page, 'return s.session.engine.scoring.score;')).toBeGreaterThanOrEqual(0);
-  const persisted = JSON.parse((await call<string>(page, "return localStorage.getItem('sigil:progress');"))!);
+  const persisted = JSON.parse((await call<string>(page, "return localStorage.getItem('lwkcast:progress');"))!);
   expect(persisted.spells.cinder.casts).toBe(1);
   expect(persisted.spells.cinder.bestPower).toBeGreaterThan(0);
 
@@ -84,7 +84,7 @@ test('6-12. Rift Defense: cast, pause freezes the world, resume, finish, results
   await call(page, "const g = s.session.engine; g.enemies.length = 0; for (let i = 0; i < 3; i++) { const e = g.spawn('hollow', 0.2 + i * 0.3, { weakness: 'water' }); e.y = 0.85; }");
   await expect(page.getByRole('dialog', { name: 'The Ward Falls' })).toBeVisible({ timeout: 8000 });
   await expect(page.locator('.results__score')).toBeVisible();
-  const done = JSON.parse((await call<string>(page, "return localStorage.getItem('sigil:progress');"))!);
+  const done = JSON.parse((await call<string>(page, "return localStorage.getItem('lwkcast:progress');"))!);
   expect(done.stats.sessions).toBe(1);
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -94,7 +94,7 @@ test('6-12. Rift Defense: cast, pause freezes the world, resume, finish, results
 });
 
 test('13. Grimoire shows persisted spell statistics', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('sigil:progress')) localStorage.setItem('sigil:progress', JSON.stringify({ version: 1, stats: { bestScore: 900, bestWave: 4 }, spells: { cinder: { casts: 26, bestAccuracy: 90, bestPower: 77 } } })); });
+  await page.addInitScript(() => { if (!localStorage.getItem('lwkcast:progress')) localStorage.setItem('lwkcast:progress', JSON.stringify({ version: 1, stats: { bestScore: 900, bestWave: 4 }, spells: { cinder: { casts: 26, bestAccuracy: 90, bestPower: 77 } } })); });
   await page.goto('/'); await page.getByRole('button', { name: 'Grimoire' }).click();
   await expect(page.getByRole('heading', { name: 'Cinder' })).toBeVisible();
   await expect(page.locator('.stats')).toContainText('26'); await expect(page.locator('.stats')).toContainText('90%'); await expect(page.locator('.stats')).toContainText('Adept');
@@ -121,12 +121,12 @@ test('14-15. Settings persist across reloads; mute never changes volume', async 
   expect(await page.evaluate(() => document.documentElement.dataset.quality)).toBe('low');
   // keyboard mute toggles only the mute flag
   await page.keyboard.press('m');
-  const s = JSON.parse((await call<string>(page, "return localStorage.getItem('sigil:settings');"))!);
+  const s = JSON.parse((await call<string>(page, "return localStorage.getItem('lwkcast:settings');"))!);
   expect(s.audio.muted).toBe(false); expect(s.audio.volume).toBeCloseTo(0.3, 5);
 });
 
 test('reset progress asks for confirmation and erases progress but keeps settings', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('sigil:progress', JSON.stringify({ version: 1, stats: { bestScore: 5000 } })); });
+  await page.addInitScript(() => { localStorage.setItem('lwkcast:progress', JSON.stringify({ version: 1, stats: { bestScore: 5000 } })); });
   await page.goto('/'); await expect(page.getByText(/Best 5,000/)).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click(); await page.getByLabel('Master volume').fill('0.2');
   await page.getByRole('button', { name: /Reset progress/ }).click();
@@ -134,13 +134,13 @@ test('reset progress asks for confirmation and erases progress but keeps setting
   await page.getByRole('button', { name: 'Cancel' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: /Reset progress/ }).click(); await page.getByRole('button', { name: 'Erase progress' }).click();
   await page.getByRole('button', { name: /Back/ }).click(); await expect(page.getByText(/Best 5,000/)).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sigil:settings')!).audio.volume)).toBeCloseTo(0.2, 5);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lwkcast:settings')!).audio.volume)).toBeCloseTo(0.2, 5);
 });
 
 test('legacy LwkCast save is migrated on first load', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('sigil:progress') && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lwkcast1', JSON.stringify({ v: 2, b: 4210, w: 7, tr: 1, tut: 1, sp: [{ c: 40, b: 91, p: 72 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }] })); } });
+  await page.addInitScript(() => { if (!localStorage.getItem('lwkcast:progress') && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lwkcast1', JSON.stringify({ v: 2, b: 4210, w: 7, tr: 1, tut: 1, sp: [{ c: 40, b: 91, p: 72 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }, { c: 0, b: 0, p: 0 }] })); } });
   await page.goto('/'); await expect(page.getByText(/Best 4,210/)).toBeVisible();
-  const p = JSON.parse(await page.evaluate(() => localStorage.getItem('sigil:progress')!));
+  const p = JSON.parse(await page.evaluate(() => localStorage.getItem('lwkcast:progress')!));
   expect(p.spells.cinder.casts).toBe(40); expect(p.unlocked).toContain('trail-gilded'); expect(p.selected.trail).toBe('trail-gilded'); expect(p.tutorialDone).toBe(true);
 });
 
@@ -194,6 +194,20 @@ test('leaving a session mid-game records it once and stops input', async ({ page
   await draw(page, TRIANGLE); await expect.poll(() => call<number>(page, 'return s.session.engine.stats.casts;')).toBe(1);
   await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Quit to menu' }).click();
   await expect(page.getByRole('button', { name: 'Rift Defense' })).toBeVisible();
-  const p = JSON.parse((await call<string>(page, "return localStorage.getItem('sigil:progress');"))!); expect(p.stats.sessions).toBe(1);
+  const p = JSON.parse((await call<string>(page, "return localStorage.getItem('lwkcast:progress');"))!); expect(p.stats.sessions).toBe(1);
   expect(await call<string | null>(page, 'return s.input.mode;')).toBeNull();
+});
+
+test('the main menu fits: the LwkCast name sits inside its ring and Privacy is reachable without scrolling', async ({ page }) => {
+  for (const [w, h] of [[1280, 720], [1366, 768], [1024, 640], [1280, 600], [412, 915], [360, 640]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/'); await expect(page.getByRole('button', { name: 'Rift Defense' })).toBeVisible();
+    await page.waitForTimeout(1000); // let the 0.8 s entrance animation finish before measuring
+    const r = await page.evaluate(() => {
+      const wm = document.querySelector('.wordmark__text')!.getBoundingClientRect(), ring = document.querySelector('.wordmark__ring')!.getBoundingClientRect();
+      const priv = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Privacy')!.getBoundingClientRect();
+      return { fits: wm.left >= ring.left && wm.right <= ring.right, privacyVisible: priv.bottom <= window.innerHeight };
+    });
+    expect({ size: `${w}x${h}`, ...r }).toEqual({ size: `${w}x${h}`, fits: true, privacyVisible: true });
+  }
 });

@@ -4,7 +4,7 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsaf
 const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('sigil:progress', JSON.stringify({ version: 1, tutorialDone: true, stats: { bestScore: 18420, bestWave: 9, sessions: 12, kills: 180, bosses: 1, interrupts: 31, perfectCasts: 6, bestCombo: 5 }, spells: { cinder: { casts: 120, bestAccuracy: 97, bestPower: 188, effectiveHits: 64 }, undertow: { casts: 60, bestAccuracy: 90, bestPower: 61 }, gale: { casts: 95, bestAccuracy: 88, bestPower: 40 }, stoneward: { casts: 40, bestAccuracy: 92, bestPower: 210 }, arcflash: { casts: 33, bestAccuracy: 86, bestPower: 120 }, null: { casts: 28, bestAccuracy: 84, bestPower: 0 } } })); } });
+await page.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.setItem('lwkcast:progress', JSON.stringify({ version: 1, tutorialDone: true, stats: { bestScore: 18420, bestWave: 9, sessions: 12, kills: 180, bosses: 1, interrupts: 31, perfectCasts: 6, bestCombo: 5 }, spells: { cinder: { casts: 120, bestAccuracy: 97, bestPower: 188, effectiveHits: 64 }, undertow: { casts: 60, bestAccuracy: 90, bestPower: 61 }, gale: { casts: 95, bestAccuracy: 88, bestPower: 40 }, stoneward: { casts: 40, bestAccuracy: 92, bestPower: 210 }, arcflash: { casts: 33, bestAccuracy: 86, bestPower: 120 }, null: { casts: 28, bestAccuracy: 84, bestPower: 0 } } })); } });
 const box = async () => (await page.locator('.stage').boundingBox());
 async function draw(path, { hold = false } = {}) {
   const bb = await box(); const pt = ([x, y]) => ({ x: bb.x + x * bb.width, y: bb.y + y * bb.height });
@@ -28,19 +28,19 @@ for (const [name, key] of [['cinder', 'cinder'], ['undertow', 'undertow'], ['gal
 }
 await page.getByRole('button', { name: /Menu/ }).click(); await page.waitForTimeout(300);
 await page.getByRole('button', { name: 'Rift Defense' }).click(); await page.waitForTimeout(500);
-await page.evaluate(() => { const g = window.__sigil.session.engine; g.waves.timer = 1e9; g.wave = 8;
+await page.evaluate(() => { const g = window.__lwkcast.session.engine; g.waves.timer = 1e9; g.wave = 8;
   const mk = (k, x, y, w) => { const e = g.spawn(k, x, { weakness: w }); e.y = y; return e; };
   mk('hollow', 0.18, 0.5, 'fire'); mk('ravager', 0.34, 0.36, 'wind'); const c = mk('channeler', 0.52, 0.3, 'earth'); c.mode = 'channel'; c.modeTimer = 1.6;
   const bu = mk('bulwark', 0.72, 0.52, 'lightning'); bu.shield = 38; mk('hollow', 0.82, 0.34, 'water'); mk('hollow', 0.65, 0.58, 'water');
   g.combo.register('cinder', g.time); g.combo.register('gale', g.time + 0.1); g.scoring.add(4820); g.mana.value = 64; });
 await page.waitForTimeout(400); await page.screenshot({ path: `${out}/04-rift-defense.png` });
-await page.evaluate(() => { const g = window.__sigil.session.engine; g.enemies.length = 0; const w = g.spawn('warden', 0.5, { weakness: 'fire', tier: 1 }); w.boss.introTimer = 0; w.y = 0.4; w.boss.sealElement = 'water'; w.boss.sealHp = 62; w.boss.sealTimer = 9; w.hp = 520; });
+await page.evaluate(() => { const g = window.__lwkcast.session.engine; g.enemies.length = 0; const w = g.spawn('warden', 0.5, { weakness: 'fire', tier: 1 }); w.boss.introTimer = 0; w.y = 0.4; w.boss.sealElement = 'water'; w.boss.sealHp = 62; w.boss.sealTimer = 9; w.hp = 520; });
 await page.waitForTimeout(500); await page.screenshot({ path: `${out}/05-warden-seal.png` });
-await page.evaluate(() => { const w = window.__sigil.session.engine.enemies[0]; w.boss.sealHp = 0; w.boss.sealElement = null; w.boss.pattern = 'barrage'; w.boss.telegraphTotal = 2; w.boss.timer = 1.0; w.boss.addTimer = 99; });
+await page.evaluate(() => { const w = window.__lwkcast.session.engine.enemies[0]; w.boss.sealHp = 0; w.boss.sealElement = null; w.boss.pattern = 'barrage'; w.boss.telegraphTotal = 2; w.boss.timer = 1.0; w.boss.addTimer = 99; });
 await page.waitForTimeout(300); await page.screenshot({ path: `${out}/06-warden-barrage-telegraph.png` });
 await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.screenshot({ path: `${out}/07-pause.png` });
 await page.getByRole('button', { name: 'Resume' }).click();
-await page.evaluate(() => { const g = window.__sigil.session.engine; g.enemies.length = 0; for (let i = 0; i < 3; i++) { const e = g.spawn('hollow', 0.2 + i * 0.3, { weakness: 'water' }); e.y = 0.85; } g.scoring.add(12650); });
+await page.evaluate(() => { const g = window.__lwkcast.session.engine; g.enemies.length = 0; for (let i = 0; i < 3; i++) { const e = g.spawn('hollow', 0.2 + i * 0.3, { weakness: 'water' }); e.y = 0.85; } g.scoring.add(12650); });
 await page.waitForTimeout(1500); await page.screenshot({ path: `${out}/08-results.png` });
 await page.getByRole('button', { name: 'Menu' }).click(); await page.waitForTimeout(300);
 await page.getByRole('button', { name: 'Grimoire' }).click(); await page.waitForTimeout(400); await page.screenshot({ path: `${out}/09-grimoire-spell.png` });
@@ -49,9 +49,9 @@ await page.getByRole('button', { name: /Back/ }).click(); await page.getByRole('
 await page.evaluate(() => { location.hash = '#/calibrate'; }); await page.waitForTimeout(500); await page.screenshot({ path: `${out}/12-calibration.png` });
 await page.evaluate(() => { location.hash = '#/privacy'; }); await page.waitForTimeout(400); await page.screenshot({ path: `${out}/13-privacy.png` });
 const m = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-const mp = await m.newPage(); await mp.addInitScript(() => { localStorage.setItem('sigil:progress', JSON.stringify({ version: 1, tutorialDone: true })); });
+const mp = await m.newPage(); await mp.addInitScript(() => { localStorage.setItem('lwkcast:progress', JSON.stringify({ version: 1, tutorialDone: true })); });
 await mp.goto('' + (process.env.BASE_URL ?? 'http://localhost:4173/') + ''); await mp.waitForTimeout(800); await mp.screenshot({ path: `${out}/14-mobile-menu.png` });
 await mp.getByRole('button', { name: 'Rift Defense' }).click(); await mp.waitForTimeout(500);
-await mp.evaluate(() => { const g = window.__sigil.session.engine; g.waves.timer = 1e9; g.wave = 4; const a = g.spawn('hollow', 0.3, { weakness: 'fire' }); a.y = 0.45; const c = g.spawn('channeler', 0.7, { weakness: 'earth' }); c.y = 0.3; c.mode = 'channel'; c.modeTimer = 2; g.scoring.add(1300); });
+await mp.evaluate(() => { const g = window.__lwkcast.session.engine; g.waves.timer = 1e9; g.wave = 4; const a = g.spawn('hollow', 0.3, { weakness: 'fire' }); a.y = 0.45; const c = g.spawn('channeler', 0.7, { weakness: 'earth' }); c.y = 0.3; c.mode = 'channel'; c.modeTimer = 2; g.scoring.add(1300); });
 await mp.waitForTimeout(400); await mp.screenshot({ path: `${out}/15-mobile-rift.png` });
 console.log('errors:', errs.length ? errs : 'none'); await b.close();

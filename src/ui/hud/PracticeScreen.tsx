@@ -32,7 +32,7 @@ export function PracticeScreen() {
     if (!json) return;
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const el = document.createElement('a');
-    el.href = url; el.download = `sigil-sample-${p.target}-${Date.now()}.json`; el.click();
+    el.href = url; el.download = `lwkcast-sample-${p.target}-${Date.now()}.json`; el.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 

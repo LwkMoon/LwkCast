@@ -1,10 +1,10 @@
-# Sigil: portfolio materials
+# LwkCast: portfolio materials
 
 All figures here come from measurements recorded in IMPLEMENTATION_PROGRESS.md and docs/RECOGNITION.md, with their caveats. Nothing is estimated. Gameplay-video capture and the screenshots below are of the real running build.
 
 ## 1. Project description (polished)
 
-Sigil is a browser-based fantasy action game controlled by drawing in the air. Pinch your fingers in front of a webcam, sketch a triangle, spiral, S, square, zigzag or the single-stroke Null glyph, and watch your own line unfold into an animated magic circle that fires the spell at enemies advancing on your ward. A custom stroke recogniser judges both *which* spell you meant and *how cleanly* you drew it, so skill changes power, and a layered enemy design (weaknesses, wards, interruptible casters, a boss with a sealed core) turns the six symbols into real tactical choices. It runs entirely in the browser with on-device hand tracking: no backend, no accounts, and video never leaves the device. It also plays with mouse or touch.
+LwkCast is a browser-based fantasy action game controlled by drawing in the air. Pinch your fingers in front of a webcam, sketch a triangle, spiral, S, square, zigzag or the single-stroke Null glyph, and watch your own line unfold into an animated magic circle that fires the spell at enemies advancing on your ward. A custom stroke recogniser judges both *which* spell you meant and *how cleanly* you drew it, so skill changes power, and a layered enemy design (weaknesses, wards, interruptible casters, a boss with a sealed core) turns the six symbols into real tactical choices. It runs entirely in the browser with on-device hand tracking: no backend, no accounts, and video never leaves the device. It also plays with mouse or touch.
 
 ## 2. Short feature summary
 
@@ -14,7 +14,7 @@ Sigil is a browser-based fantasy action game controlled by drawing in the air. P
 - Practice Chamber with ghost guide and live recognition feedback
 - Grimoire progression: mastery ranks, cosmetics, achievements; versioned local saves with migration
 - Calibration driven by live tracking data; accessibility, reduced motion, responsive/mobile layout
-- Strict TypeScript, ~250 unit tests, 19 end-to-end tests
+- Strict TypeScript, ~250 unit tests, 20 end-to-end tests
 
 ## 3. Technical architecture explanation
 
@@ -55,7 +55,7 @@ Capture at 1080p from the real build with the camera preview dimmed at ~40% so t
 
 | Time | Shot | What to show |
 |---|---|---|
-| 0:00–0:02 | Main menu | SIGIL wordmark, slowly turning ring, tagline |
+| 0:00–0:02 | Main menu | LWKCAST wordmark, slowly turning ring, tagline |
 | 0:02–0:05 | Hand in frame (webcam preview dimmed) | Pinch, skeleton overlay, glowing trail begins |
 | 0:05–0:08 | Draw a triangle over a fire-weak Hollow | Trail → **stroke morphs into the Cinder circle**, runes light up, "Cinder · Excellent 91%" |
 | 0:08–0:11 | Cut: Gale S on a Ravager, Arcflash zigzag chain | Distinct circles and impacts; combo ×3 appears |

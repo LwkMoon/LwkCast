@@ -1,7 +1,7 @@
 {
-  "name": "sigil",
+  "name": "lwkcast",
   "version": "1.0.0",
-  "description": "Sigil \u2014 draw magical symbols in the air with your webcam. A browser fantasy action game.",
+  "description": "LwkCast \u2014 draw magical symbols in the air with your webcam. A browser fantasy action game.",
   "private": true,
   "type": "module",
   "engines": {
