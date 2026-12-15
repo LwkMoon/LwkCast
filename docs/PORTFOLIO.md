@@ -18,7 +18,7 @@ LwkCast is a browser-based fantasy action game controlled by drawing in the air.
 
 ## 3. Technical architecture explanation
 
-Input adapters (webcam / mouse / touch) emit one normalised stroke format. A deterministic recogniser (arc-length resampling, a symmetric chamfer template match, explicit structural rules) returns a spell, a confidence and a quality grade. A renderer-independent fixed-timestep game engine consumes casts and emits events that drive a single transparent Canvas 2D renderer, a procedural Web Audio engine and a versioned save layer. React renders only the chrome around them and never per frame. The camera sits in a deliberately layered stage (video beneath a transparent canvas) so preview, skeleton overlay and cursor share one coordinate transform. See docs/ARCHITECTURE.md.
+Input adapters (webcam / mouse / touch) emit one normalised stroke format. A deterministic recogniser (arc-length resampling, a symmetric chamfer template match, explicit structural rules) returns a spell, a confidence and a quality grade. A renderer-independent fixed-timestep game engine consumes casts and emits events that drive a single transparent Canvas 2D renderer, a procedural Web Audio engine and a versioned save layer. React renders only the chrome around them and never per frame. The camera image is never shown; hand tracking drives the cursor, and a small corner panel shows the hand skeleton and pinch state. See docs/ARCHITECTURE.md.
 
 ## 4. Case-study outline
 
@@ -44,19 +44,19 @@ Input adapters (webcam / mouse / touch) emit one normalised stroke format. A det
 | Rotation made spells indistinguishable | A slim S turned 90° was accepted as Gale | Per-spell orientation policy plus a bounding-box aspect rule, with a test |
 | Webcam vs mouse fairness | Smoothing could bias results | Same recogniser for all sources; webcam strokes re-expressed as landmark frames and compared: webcam is slightly worse (97.2% vs 99.4%), never better |
 | Clipped strokes at screen edges | Sensitivity gain clamped to 0..1 flattened strokes | Unclamped geometry; only the cursor is clamped |
-| Preview hidden by the game canvas | Opaque canvas over the video | Transparent canvas above a layered stage; same transform for video, skeleton, cursor |
+| Shaky webcam lines, accidental pinches | Raw fingertip midpoint, loose 2D pinch | One Euro filter + tremor dead zone; 3D pinch with tighter threshold, start back-fill and release trimming |
 | Impact before animation | Bolt landed before the circle released | Uniform 0.3 s cast wind-up tied to the circle timeline |
 | Glow cost | 15 fps vs 57 fps in the same stress scene (software-rendered) | Split cheap additive glow from `shadowBlur`; Auto quality steps down from the measured frame interval |
 | Bugs only a real browser showed | Unbound `subscribe`, lost fallback notice, swallowed strokes under UI panels, boss glyph off-screen, HUD hiding the ward line | Ran the actual build in Chromium, fixed each, added regression tests |
 
 ## 6. Gameplay video: 20-second shot plan
 
-Capture at 1080p from the real build with the camera preview dimmed at ~40% so the hand skeleton and trail read.
+Capture at 1080p from the real build, with a picture-in-picture of the player's hand if you want to show the gesture; the game itself never shows the camera.
 
 | Time | Shot | What to show |
 |---|---|---|
 | 0:00–0:02 | Main menu | LWKCAST wordmark, slowly turning ring, tagline |
-| 0:02–0:05 | Hand in frame (webcam preview dimmed) | Pinch, skeleton overlay, glowing trail begins |
+| 0:02–0:05 | Hand in frame (corner hand panel) | Pinch turns the panel gold, glowing trail begins |
 | 0:05–0:08 | Draw a triangle over a fire-weak Hollow | Trail → **stroke morphs into the Cinder circle**, runes light up, "Cinder · Excellent 91%" |
 | 0:08–0:11 | Cut: Gale S on a Ravager, Arcflash zigzag chain | Distinct circles and impacts; combo ×3 appears |
 | 0:11–0:14 | Channeler charging ring → Null glyph | Violet void circle, "SILENCED" |

@@ -1,7 +1,27 @@
 {
   "name": "lwkcast",
   "version": "1.0.0",
-  "description": "LwkCast \u2014 draw magical symbols in the air with your webcam. A browser fantasy action game.",
+  "description": "LwkCast: draw magical symbols in the air with your webcam. A browser fantasy action game.",
+  "license": "MIT",
+  "author": "LwkMoon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LwkMoon/lwkcast.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LwkMoon/lwkcast/issues"
+  },
+  "keywords": [
+    "game",
+    "webcam",
+    "hand-tracking",
+    "mediapipe",
+    "gesture",
+    "canvas",
+    "react",
+    "vite",
+    "typescript"
+  ],
   "private": true,
   "type": "module",
   "engines": {

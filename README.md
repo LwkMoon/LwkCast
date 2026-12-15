@@ -22,6 +22,8 @@ It also plays with a mouse or a touchscreen. All three inputs go through one sha
 - **Rift Defense**: survive escalating waves with three points of Ward Integrity, one mana pool (100, +8/s), a shared casting recovery, and a ×5 combo for chaining *different* spells within four seconds.
 - **Five enemy archetypes**: Hollow (basic), Ravager (fast), Channeler (charges a hostile spell; only Null stops it), Bulwark (warded, projects a damage-reducing aura; Stoneward or Null breaks the ward), and the **Warden** boss (telegraphed Barrage and Slam, a Seal that only one element can break, an Opening window, periodic adds; appears every 5th wave).
 - **Readable weaknesses**: every foe wears the actual glyph of the spell it is weak to, never colour alone. The Grimoire shows the element wheel.
+- **Three difficulties**: Easy (weaker, slower enemies, stronger spells, rough drawings still cast), Medium (the intended balance), Hard (tougher, faster enemies, weaker spells, only precise drawings cast). Pick it on the main menu or in Settings.
+- **Steady webcam drawing**: hand tremor is filtered out, so a shaky hand draws a smooth line and a still hand draws nothing. A pinch only counts when the fingertips actually touch, and a small corner panel shows your hand and when the game sees a pinch. Your camera image is never shown on screen.
 - **Drawing quality matters**: recognition confidence and drawing quality are separate measurements. A wobbly-but-clear triangle still casts, with less power.
 - **Practice Chamber**: pick any spell, ghost outline, live recognition, accuracy grade, redraw. Never touches your records.
 - **Grimoire**: per-spell stats, mastery ranks (Novice → Archmage), unlockable trails, magic-circle variants, rune styles, themes, titles, achievements.
@@ -58,7 +60,7 @@ The camera needs a secure context: `https://` or `http://localhost`.
 
 ## Controls
 
-- **Webcam**: pinch thumb and index to draw, release to cast. Either hand works.
+- **Webcam**: touch thumb and index together to draw, open them to cast. Either hand works. The corner panel turns gold while you are drawing.
 - **Mouse**: hold the button and drag. **Touch**: drag a finger.
 - **Esc** pauses · **M** mutes (your volume setting is kept).
 - Draw the glyph *over* an enemy to aim at it; otherwise the spell goes to the foe closest to your ward.
@@ -95,8 +97,13 @@ Static hosting; `vercel.json` is included (Vite framework, `npm run build`, outp
 - **"Camera permission was denied"**: allow the camera in your browser's site settings; mouse/touch work meanwhile.
 - **"The camera is in use"**: close other apps/tabs using it.
 - **"Hand-tracking model failed to load"**: run `npm run vendor` (needs network) or check that `public/models/hand_landmarker.task` exists.
-- **Pinch won't register**: run Settings → Calibrate camera; improve lighting; keep your palm toward the camera; adjust "Pinch threshold".
+- **Pinch won't register**: make sure the fingertips really touch; run Settings → Calibrate camera; improve lighting; keep your palm toward the camera; raise "Pinch threshold" a little.
+- **Line feels laggy or too shaky**: adjust Settings → Drawing smoothing (higher ignores more tremor, lower reacts faster).
 - **Choppy visuals**: Settings → Visual quality → Medium/Low (Auto steps down on its own).
+
+## License
+
+[MIT](LICENSE) © 2026 LwkMoon
 
 ## Known limitations
 
