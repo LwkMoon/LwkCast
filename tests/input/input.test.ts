@@ -53,7 +53,7 @@ describe('pinch detection', () => {
     for (let i = 0; i < 10; i++) expect(g.update(0.4)).toBeNull(); // pinched, in the dead band → stays pinched
     expect(g.update(0.6)).toBe('end');
   });
-  it('a missing hand does not change the pinch state', () => { const g = new GestureDetector(pinchConfigFromSetting(0.5)); g.update(0.05); g.update(0.05); expect(g.update(null)).toBeNull(); expect(g.pinching).toBe(true); });
+  it('a missing hand does not change the pinch state', () => { const g = new GestureDetector(pinchConfigFromSetting(0.5)); g.update(0.05); g.update(0.05); g.update(0.05); expect(g.update(null)).toBeNull(); expect(g.pinching).toBe(true); });
 });
 
 describe('coordinate mapping (preview, skeleton and cursor share one transform)', () => {
@@ -221,5 +221,66 @@ describe('InputManager: restarting the active mode', () => {
   it('starting the already-active mode does not stop or restart it (a live camera must survive)', async () => {
     const t = new FakeTarget(); const mgr = new InputManager(() => ({ width: 100, height: 100 })); const mouse = new MouseInput(t); let stops = 0; const orig = mouse.stop.bind(mouse); mouse.stop = () => { stops++; orig(); };
     mgr.register(mouse); await mgr.start('mouse'); await mgr.start('mouse'); expect(stops).toBe(0); expect(t.listenerCount).toBeGreaterThan(0);
+  });
+});
+
+describe('pinch reliability and tremor filtering', () => {
+  const cfg = { ...defaultHandConfig(), videoWidth: 800, videoHeight: 600, viewWidth: 800, viewHeight: 600 };
+  /** Hand at camera (mx,my) with the thumb–index gap as a fraction of palm size, and an optional depth gap. */
+  const gapHand = (mx: number, my: number, gap: number, dz = 0) => {
+    const lm = hand(mx, my, true); const palm = 0.15;
+    lm[4] = { x: mx - (gap * palm) / 2, y: my, z: 0 }; lm[8] = { x: mx + (gap * palm) / 2, y: my, z: dz };
+    return lm;
+  };
+  const make = () => {
+    const p = new HandStrokeProcessor(cfg); const log: string[] = []; const pts: Array<{ x: number; y: number }> = [];
+    p.setHandlers({ onStrokeStart: (q) => { log.push('start'); pts.push(q); }, onStrokePoint: (q) => { log.push('point'); pts.push(q); }, onStrokeEnd: () => log.push('end'), onStrokeCancel: () => log.push('cancel') });
+    return { p, log, pts };
+  };
+
+  it('fingers held in a "ready to pinch" shape (apart, not touching) do not start drawing', () => {
+    const { p, log } = make();
+    for (let i = 0; i < 30; i++) p.process({ t: i * 33, landmarks: gapHand(0.5, 0.5, 0.3) });
+    expect(log).toEqual([]); expect(p.pinching).toBe(false);
+  });
+  it('fingers that overlap on screen but are apart in depth are not a pinch', () => {
+    expect(pinchRatio(gapHand(0.5, 0.5, 0.05, 0.06), 4 / 3)!).toBeGreaterThan(closeRatioFromSetting(0.5));
+    expect(pinchRatio(gapHand(0.5, 0.5, 0.05, 0), 4 / 3)!).toBeLessThan(closeRatioFromSetting(0.5));
+  });
+  it('a partly opened hand is enough to stop drawing (no need to spread the fingers wide)', () => {
+    const c = pinchConfigFromSetting(0.5);
+    expect(c.openRatio).toBeLessThan(0.4);
+    const { p, log } = make(); let t = 0;
+    for (let i = 0; i < 5; i++) p.process({ t: (t += 33), landmarks: gapHand(0.5, 0.5, 0.1) });
+    for (let i = 0; i < 3; i++) p.process({ t: (t += 33), landmarks: gapHand(0.5, 0.5, 0.45) });
+    expect(log[0]).toBe('start'); expect(log.at(-1)).toBe('end');
+  });
+  it('confirming the pinch does not clip the start of the stroke: it begins where the fingers first met', () => {
+    const { p, pts } = make(); let t = 0;
+    for (let i = 0; i < 3; i++) p.process({ t: (t += 33), landmarks: hand(0.7, 0.5, false) });
+    for (let i = 0; i < 8; i++) p.process({ t: (t += 33), landmarks: hand(0.7 - i * 0.03, 0.5, true) });
+    // camera 0.7 is mirrored to screen 0.3: the first stroke point is the first pinched frame, not the third
+    expect(pts[0]!.x).toBeLessThan(0.31);
+  });
+  it('the fingers parting at the end of a stroke leave no tail', () => {
+    const { p, pts, log } = make(); let t = 0;
+    for (let i = 0; i < 10; i++) p.process({ t: (t += 33), landmarks: hand(0.3 + i * 0.03, 0.5, true) });
+    const before = pts.length; const lastX = pts.at(-1)!.x;
+    // the release frames jump sideways (as opening fingers shift the midpoint), but are not drawn
+    for (let i = 0; i < 3; i++) p.process({ t: (t += 33), landmarks: hand(0.3 + 9 * 0.03 - 0.08, 0.5, false) });
+    expect(log.at(-1)).toBe('end'); expect(pts.length).toBe(before); expect(pts.at(-1)!.x).toBe(lastX);
+  });
+  it('a trembling but stationary pinched hand draws nothing and the cursor stays put', () => {
+    const { p, log } = make(); let t = 0; const r = makeRng(9);
+    for (let i = 0; i < 6; i++) p.process({ t: (t += 33), landmarks: hand(0.5, 0.5, true) });
+    const c0 = { ...p.cursor }; const pointsBefore = log.filter((l) => l === 'point').length;
+    for (let i = 0; i < 60; i++) p.process({ t: (t += 33), landmarks: hand(0.5 + (r() - 0.5) * 0.006, 0.5 + (r() - 0.5) * 0.006, true) });
+    expect(log.filter((l) => l === 'point').length - pointsBefore).toBeLessThanOrEqual(2);
+    expect(Math.hypot(p.cursor.x - c0.x, p.cursor.y - c0.y)).toBeLessThan(0.006);
+  });
+  it('a deliberate movement still draws', () => {
+    const { p, log } = make(); let t = 0;
+    for (let i = 0; i < 20; i++) p.process({ t: (t += 33), landmarks: hand(0.3 + i * 0.02, 0.5, true) });
+    expect(log.filter((l) => l === 'point').length).toBeGreaterThan(10);
   });
 });

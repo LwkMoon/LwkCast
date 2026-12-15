@@ -1,7 +1,5 @@
 import { SPELLS, type SpellId } from '@/config/spells';
 import { WARD_MAX, WARD_Y } from '@/config/balance';
-import { mapVideoToViewport } from '@/input/coordinates';
-import type { Landmark } from '@/input/GestureDetector';
 import type { CursorSample, StrokePoint } from '@/input/types';
 import type { GameEngine } from '@/game/GameEngine';
 import type { GameEvent } from '@/game/types';
@@ -12,25 +10,21 @@ import { ParticleSystem } from './ParticleSystem';
 import { TrailRenderer } from './TrailRenderer';
 import { QUALITY, hexToRgb, rgba, type DrawContext, type RenderSettings } from './types';
 
-export interface HandOverlay { landmarks: readonly Landmark[]; videoWidth: number; videoHeight: number; mirror: boolean }
-
 /** Everything the renderer reads each frame. Implemented by the session layer; never copied into React state. */
 export interface SceneSource {
   getEngine(): GameEngine | null;
   getLiveStroke(): readonly StrokePoint[] | null;
   getCursor(): CursorSample;
-  getHand(): HandOverlay | null;
   /** Practice Chamber: show the ghost outline of this spell. */
   getGhost(): SpellId | null;
 }
 
 export interface Cosmetics { trailRgb: [number, number, number]; variant: CircleVariant; runeStyle: RuneStyle }
 
-const HAND_BONES: Array<[number, number]> = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 const TAU = Math.PI * 2;
 
 /**
- * Draws game state onto ONE transparent canvas (so the camera preview beneath it stays visible). It visualises the
+ * Draws game state onto ONE transparent canvas over the star-field backdrop. It visualises the
  * simulation; it never decides gameplay outcomes.
  */
 export class CanvasRenderer {
@@ -132,7 +126,7 @@ export class CanvasRenderer {
     const profile = QUALITY[this.settings.quality];
     const dc: DrawContext = { ctx, w, h, now: this.now, settings: this.settings, profile };
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h); // transparent: the camera preview and backdrop live in layers beneath this canvas
+    ctx.clearRect(0, 0, w, h); // transparent: the backdrop lives in a layer beneath this canvas
 
     this.particles.update(dt); this.texts.update(dt); this.circles.update(this.now);
     this.flash = Math.max(0, this.flash - dt * 1.6); this.wardFlash = Math.max(0, this.wardFlash - dt * 1.8);
@@ -142,7 +136,6 @@ export class CanvasRenderer {
     if (this.shake > 0.1) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
 
     const engine = this.source.getEngine();
-    this.drawHand(dc);
     this.drawWard(dc, engine);
     if (engine) this.drawWorld(dc, engine);
     this.drawGhost(dc);
@@ -235,19 +228,6 @@ export class CanvasRenderer {
     ctx.strokeStyle = c.active ? 'rgba(255,255,255,0.95)' : 'rgba(215,200,255,0.8)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, c.active ? 8 : 12 + Math.sin(now * 4) * 1.5, 0, TAU); ctx.stroke();
     if (!c.active) { ctx.beginPath(); ctx.arc(x, y, 2, 0, TAU); ctx.fillStyle = 'rgba(215,200,255,0.9)'; ctx.fill(); }
-    ctx.restore();
-  }
-
-  /** Hand skeleton: mapped with the SAME transform as the video preview, so it stays aligned on any screen shape. */
-  private drawHand(dc: DrawContext): void {
-    const hand = this.source.getHand();
-    if (!hand) return;
-    const { ctx, w, h } = dc;
-    const map = (l: Landmark) => mapVideoToViewport(l.x, l.y, { videoWidth: hand.videoWidth, videoHeight: hand.videoHeight, viewWidth: w, viewHeight: h, mirror: hand.mirror });
-    const pts = hand.landmarks.map(map);
-    ctx.save(); ctx.strokeStyle = 'rgba(160,230,255,0.75)'; ctx.fillStyle = 'rgba(160,230,255,0.9)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-    for (const [a, b] of HAND_BONES) { const p = pts[a], q = pts[b]; if (!p || !q) continue; ctx.beginPath(); ctx.moveTo(p.x * w, p.y * h); ctx.lineTo(q.x * w, q.y * h); ctx.stroke(); }
-    for (const p of pts) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 3, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
 

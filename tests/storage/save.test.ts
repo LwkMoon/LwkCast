@@ -88,9 +88,13 @@ describe('save: corruption, missing fields, unavailable storage', () => {
     expect(p.selected.trail).toBe('trail-astral'); // rift is not unlocked
     expect(p.selected.title).toBe('title-apprentice'); // wrong kind
   });
+  it('drops the removed camera-preview settings from old saves', () => {
+    const s = sanitizeSettings({ camera: { previewVisible: true, previewDim: 0.4, showSkeleton: false } }) as unknown as { camera: Record<string, unknown> };
+    expect(s.camera.previewVisible).toBeUndefined(); expect(s.camera.previewDim).toBeUndefined(); expect(s.camera.showSkeleton).toBe(false);
+  });
   it('clamps absurd numbers', () => {
-    const s = sanitizeSettings({ audio: { volume: 99, muted: 'yes' }, camera: { previewDim: -4, sensitivity: NaN }, inputMode: 'telepathy' });
-    expect(s.audio.volume).toBe(1); expect(s.audio.muted).toBe(false); expect(s.camera.previewDim).toBe(0); expect(s.camera.sensitivity).toBe(0.5); expect(s.inputMode).toBe('mouse');
+    const s = sanitizeSettings({ audio: { volume: 99, muted: 'yes' }, camera: { pinchThreshold: -4, sensitivity: NaN }, inputMode: 'telepathy', difficulty: 'nightmare' });
+    expect(s.audio.volume).toBe(1); expect(s.audio.muted).toBe(false); expect(s.camera.pinchThreshold).toBe(0); expect(s.difficulty).toBe('medium'); expect(s.camera.sensitivity).toBe(0.5); expect(s.inputMode).toBe('mouse');
   });
   it('keeps working in memory when localStorage is unavailable', () => {
     const m = new SaveManager(new ThrowingStorage());
@@ -111,9 +115,9 @@ describe('save: corruption, missing fields, unavailable storage', () => {
 describe('save: settings and progress are separate', () => {
   it('persists settings independently and across reloads', () => {
     const s = new MemoryStorage(); const a = new SaveManager(s);
-    a.updateSettings((x) => { x.audio.volume = 0.25; x.audio.muted = true; x.camera.previewVisible = false; x.graphics.quality = 'low'; });
+    a.updateSettings((x) => { x.audio.volume = 0.25; x.audio.muted = true; x.camera.showSkeleton = false; x.difficulty = 'hard'; x.graphics.quality = 'low'; });
     const b = new SaveManager(s).getSettings();
-    expect(b.audio).toEqual({ volume: 0.25, muted: true }); expect(b.camera.previewVisible).toBe(false); expect(b.graphics.quality).toBe('low');
+    expect(b.audio).toEqual({ volume: 0.25, muted: true }); expect(b.camera.showSkeleton).toBe(false); expect(b.difficulty).toBe('hard'); expect(b.graphics.quality).toBe('low');
   });
   it('resetting progress keeps settings', () => {
     const s = new MemoryStorage(); const a = new SaveManager(s);

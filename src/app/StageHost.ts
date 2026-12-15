@@ -9,11 +9,12 @@ import type { WebcamInput } from '@/input/WebcamInput';
 import { CanvasRenderer, type SceneSource } from '@/render/CanvasRenderer';
 import type { CircleVariant, RuneStyle } from '@/render/CircleRenderer';
 import { GameLoop } from '@/render/GameLoop';
+import { HandPanel, type HandPanelData } from '@/render/HandPanel';
 import { paintStarField } from '@/render/StarField';
 import { QUALITY, type RenderQuality } from '@/render/types';
 import type { SaveManager } from '@/storage/SaveManager';
 
-export interface StageElements { container: HTMLElement; canvas: HTMLCanvasElement; bg: HTMLCanvasElement; video: HTMLVideoElement }
+export interface StageElements { container: HTMLElement; canvas: HTMLCanvasElement; bg: HTMLCanvasElement; video: HTMLVideoElement; hand: HTMLCanvasElement }
 interface Deps { save: SaveManager; audio: AudioEngine; input: InputManager; webcam: WebcamInput; session: SessionController }
 
 export interface Diagnostics { fps: number; frameMeanMs: number; frameP95Ms: number; renderMs: number; trackingFps: number; inferenceMs: number; delegate: string; quality: RenderQuality; particles: number }
@@ -35,6 +36,7 @@ export class StageHost implements SceneSource {
   private cleanups: Array<() => void> = [];
   private mouse: MouseInput | null = null;
   private touch: TouchInput | null = null;
+  private handPanel: HandPanel | null = null;
 
   bind(d: Deps): void { this.deps = d; }
 
@@ -43,11 +45,13 @@ export class StageHost implements SceneSource {
   getLiveStroke() { return this.deps.input.strokeInProgress?.points ?? null; }
   getCursor() { return this.deps.input.getCursor(); }
   getGhost() { return this.deps.session.getGhost(); }
-  getHand() {
+  /** Data for the corner hand panel; null hides it (skeleton off, or the camera is not running). */
+  getHand(): HandPanelData | null {
     const s = this.deps.save.getSettings();
-    if (!s.camera.showSkeleton || this.deps.input.mode !== 'webcam') return null;
-    const f = this.deps.webcam.getLatest();
-    return f?.landmarks ? { landmarks: f.landmarks, videoWidth: f.videoWidth, videoHeight: f.videoHeight, mirror: true } : null;
+    const { webcam } = this.deps;
+    if (!s.camera.showSkeleton || this.deps.input.mode !== 'webcam' || !webcam.cameraActive) return null;
+    const f = webcam.getLatest();
+    return { landmarks: f?.landmarks ?? null, videoWidth: f?.videoWidth ?? 640, videoHeight: f?.videoHeight ?? 480, pinching: webcam.isPinching() };
   }
 
   /* ---------- mounting ---------- */
@@ -63,6 +67,7 @@ export class StageHost implements SceneSource {
     input.register(this.touch);
     this.cleanups.push(input.onStroke((s) => session.submitStroke(s)));
 
+    this.handPanel = new HandPanel(els.hand);
     this.renderer = new CanvasRenderer(els.canvas, this, { quality: this.resolveQuality(), reducedMotion: this.reducedMotion() });
     this.applyCosmetics();
     this.ro = new ResizeObserver(() => this.resize());
@@ -88,6 +93,7 @@ export class StageHost implements SceneSource {
     this.ro?.disconnect(); this.ro = null;
     this.loop?.stop(); this.loop = null;
     this.renderer?.dispose(); this.renderer = null;
+    this.handPanel?.draw(null); this.handPanel = null;
     this.mouse?.stop(); this.touch?.stop();
     this.deps.webcam.setVideoElement(null);
     this.els = null;
@@ -97,7 +103,7 @@ export class StageHost implements SceneSource {
   setActive(on: boolean): void {
     if (on === this.active) return;
     this.active = on;
-    if (on) this.loop?.start(); else { this.loop?.stop(); this.renderer?.reset(); }
+    if (on) this.loop?.start(); else { this.loop?.stop(); this.renderer?.reset(); this.handPanel?.draw(null); }
   }
 
   private frame(dt: number): void {
@@ -108,6 +114,7 @@ export class StageHost implements SceneSource {
     const r = this.renderer;
     if (!r) return;
     r.frame(dt);
+    this.handPanel?.draw(this.getHand());
     this.adaptQuality();
   }
 
@@ -204,6 +211,6 @@ export class StageHost implements SceneSource {
   get diagnostics(): Diagnostics {
     const s = this.loop?.stats ?? { fps: 0, meanMs: 0, p95Ms: 0, worstMs: 0 };
     const t = this.deps.webcam.getStats();
-    return { fps: s.fps, frameMeanMs: s.meanMs, frameP95Ms: s.p95Ms, renderMs: this.renderer?.averageFrameMs ?? 0, trackingFps: t.fps, inferenceMs: t.inferenceMs, delegate: t.delegate ?? '—', quality: this.renderer?.settings.quality ?? this.quality, particles: this.renderer?.particles.count ?? 0 };
+    return { fps: s.fps, frameMeanMs: s.meanMs, frameP95Ms: s.p95Ms, renderMs: this.renderer?.averageFrameMs ?? 0, trackingFps: t.fps, inferenceMs: t.inferenceMs, delegate: t.delegate ?? 'n/a', quality: this.renderer?.settings.quality ?? this.quality, particles: this.renderer?.particles.count ?? 0 };
   }
 }

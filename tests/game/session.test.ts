@@ -134,3 +134,26 @@ describe('session: Practice Chamber is isolated from the game', () => {
     const j = JSON.parse(ctl.exportSample('cinder')!); expect(j.label).toBe('cinder'); expect(j.points.length).toBeGreaterThan(5); expect(j.viewport.width).toBe(1000);
   });
 });
+
+describe('session: difficulty decides how precise a drawing must be', () => {
+  it('a rough drawing that casts on easy is rejected on hard', () => {
+    const r = makeRng(31); let easyOnly = 0, hardOnly = 0;
+    for (let i = 0; i < 60; i++) {
+      const spell = (['cinder', 'undertow', 'gale', 'stoneward', 'arcflash', 'null'] as const)[i % 6]!;
+      const s = generate(spell, r, { noise: 'sloppy', viewport: { width: 1000, height: 1000 }, size: 0.35 });
+      const res: Record<string, boolean> = {};
+      for (const d of ['easy', 'hard'] as const) {
+        const { ctl, save } = setup(); save.updateSettings((x) => { x.difficulty = d; }); ctl.startPractice(spell);
+        res[d] = ctl.submitStroke(s)?.status === 'recognized';
+      }
+      if (res.easy && !res.hard) easyOnly++;
+      if (res.hard && !res.easy) hardOnly++;
+    }
+    expect(easyOnly).toBeGreaterThan(5); expect(hardOnly).toBe(0);
+  });
+  it('a Rift run keeps the difficulty it started with and reports it to the HUD', () => {
+    const { ctl, save } = setup(); save.updateSettings((x) => { x.difficulty = 'hard'; });
+    ctl.startRift({ seed: 1 }); expect(ctl.engine!.difficulty).toBe('hard'); expect(ctl.getHud().difficulty).toBe('hard');
+    save.updateSettings((x) => { x.difficulty = 'easy'; }); expect(ctl.engine!.difficulty).toBe('hard');
+  });
+});

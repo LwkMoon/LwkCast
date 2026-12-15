@@ -1,4 +1,4 @@
-import { WARD_MAX, type EnemyKind } from '@/config/balance';
+import { DIFFICULTY, MANA, WARD_MAX, type Difficulty, type DifficultyProfile, type EnemyKind } from '@/config/balance';
 import { DAMAGE_ELEMENTS, type DamageElement } from '@/config/spells';
 import { ComboSystem } from './ComboSystem';
 import { updateEnemies, updateHostiles } from './EnemyManager';
@@ -32,6 +32,8 @@ export interface EngineOptions {
   aspect?: number;
   /** First-run guided session: wave 1 is a single fire-weak Hollow. */
   tutorial?: boolean;
+  /** Defaults to medium. */
+  difficulty?: Difficulty;
 }
 
 type Listener = (e: GameEvent) => void;
@@ -50,9 +52,11 @@ export class GameEngine implements Sim {
   enemies: Enemy[] = [];
   hostiles: HostileProjectile[] = [];
   bolts: Bolt[] = [];
-  mana = new ManaSystem();
+  mana: ManaSystem;
   combo = new ComboSystem();
-  scoring = new ScoringSystem();
+  scoring: ScoringSystem;
+  readonly difficulty: Difficulty;
+  readonly mods: DifficultyProfile;
   stats: SessionStats = { kills: 0, bosses: 0, interrupts: 0, perfectCasts: 0, casts: 0, accuracySum: 0 };
   waves: WaveManager;
   readonly spellState: SpellState = { recoveryUntil: 0 };
@@ -69,6 +73,10 @@ export class GameEngine implements Sim {
     this.rng = mulberry32(opts.seed ?? (Date.now() & 0xffffffff));
     this.aspect = opts.aspect ?? 16 / 9;
     this.tutorial = !!opts.tutorial;
+    this.difficulty = opts.difficulty ?? 'medium';
+    this.mods = DIFFICULTY[this.difficulty];
+    this.mana = new ManaSystem(MANA.max, MANA.regenPerSecond * this.mods.manaRegen);
+    this.scoring = new ScoringSystem(this.mods.score);
     this.waves = new WaveManager(this.tutorial);
   }
 
@@ -98,7 +106,7 @@ export class GameEngine implements Sim {
 
   spawn(kind: EnemyKind, x: number, opts: { weakness?: DamageElement; tier?: number } = {}): Enemy {
     const guided = this.tutorial && this.wave <= 1; // the guided first Hollow is always fire-weak: the hint says "draw a triangle"
-    const e = createEnemy({ id: this.nextId(), kind, x, weakness: opts.weakness ?? (guided ? 'fire' : this.nextWeakness()), wave: Math.max(1, this.wave), time: this.time, tier: opts.tier });
+    const e = createEnemy({ id: this.nextId(), kind, x, weakness: opts.weakness ?? (guided ? 'fire' : this.nextWeakness()), wave: Math.max(1, this.wave), time: this.time, tier: opts.tier, hpMultiplier: this.mods.enemyHp });
     this.enemies.push(e);
     this.emit({ type: 'enemy-spawn', enemyId: e.id, kind });
     if (e.boss) this.emit({ type: 'boss-intro', enemyId: e.id, tier: e.boss.tier });

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { SPELL_LIST, SPELLS } from '@/config/spells';
-import { spellCost } from '@/config/balance';
+import { DIFFICULTY, spellCost } from '@/config/balance';
 import { isCameraLive, useBegin, useHud, useRoute, useServices, useSettings, useTracking } from '@/app/ServicesContext';
 import { Button, Meter, Modal, SpellGlyph, cssVars } from '@/ui/components/common';
 
@@ -66,6 +66,7 @@ function Hud() {
         </div>
         <div className="hud__right">
           <span className="chip">Wave {Math.max(1, hud.wave)}</span>
+          <span className={`chip chip--diff chip--${hud.difficulty}`}>{DIFFICULTY[hud.difficulty].label}</span>
           <CameraBadge />
           <button className="icon-btn" aria-pressed={settings.audio.muted} aria-label={settings.audio.muted ? 'Unmute (M)' : 'Mute (M)'} onClick={() => save.updateSettings((s) => { s.audio.muted = !s.audio.muted; })}>{settings.audio.muted ? '🔇' : '🔊'}</button>
           <button className="icon-btn" aria-label="Pause (Esc)" onClick={() => session.pause()}>❚❚</button>

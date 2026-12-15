@@ -18,13 +18,16 @@ export interface CreateEnemyOpts {
   wave: number;
   time: number;
   tier?: number;
+  /** Difficulty health multiplier. */
+  hpMultiplier?: number;
 }
 
 export function createEnemy(o: CreateEnemyOpts): Enemy {
   const b = ENEMY_BALANCE[o.kind];
   const tier = o.tier ?? 1;
   const boss = o.kind === 'warden';
-  const hp = boss ? Math.round(b.hp * (1 + WARDEN.hpPerTier * (tier - 1))) : Math.round(b.hp * hpScale(o.wave));
+  const mul = o.hpMultiplier ?? 1;
+  const hp = Math.round((boss ? b.hp * (1 + WARDEN.hpPerTier * (tier - 1)) : b.hp * hpScale(o.wave)) * mul);
   const profile = profileFor(o.weakness, true);
   const e: Enemy = {
     id: o.id, kind: o.kind, x: o.x, y: boss ? 0.02 : SPAWN_Y, hp, maxHp: hp,

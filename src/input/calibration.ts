@@ -1,5 +1,5 @@
 import type { CalibrationResult } from '@/storage/schemas';
-import { settingFromCloseRatio } from './GestureDetector';
+import { CLOSE_RATIO_MAX, CLOSE_RATIO_MIN, settingFromCloseRatio } from './GestureDetector';
 import { LM, type Landmark } from './GestureDetector';
 
 export type CheckState = 'pending' | 'ok' | 'warn' | 'fail';
@@ -133,7 +133,8 @@ export class CalibrationAnalyzer {
     const lighting = this.lumas.length ? Math.min(1, this.lumas.reduce((a, b) => a + b.mean, 0) / this.lumas.length) : 0;
     const seen = this.seenFrames();
     const palm = seen.length ? seen.reduce((a, b) => a + b.palm, 0) / seen.length : 0;
-    const closeRatio = Math.min(0.5, Math.max(0.2, this.minRatio + 0.35 * (this.maxRatio - this.minRatio)));
+    // Close to the observed closed pinch, not halfway: a half-open hand must not read as a pinch.
+    const closeRatio = Math.min(CLOSE_RATIO_MAX, Math.max(CLOSE_RATIO_MIN, this.minRatio + 0.12 * (this.maxRatio - this.minRatio)));
     const mx = seen.reduce((a, b) => a + b.wx, 0) / (seen.length || 1), my = seen.reduce((a, b) => a + b.wy, 0) / (seen.length || 1);
     const jitter = seen.length ? Math.sqrt(seen.reduce((a, b) => a + (b.wx - mx) ** 2 + (b.wy - my) ** 2, 0) / seen.length) : 1;
     return { completedAt: now, lighting, handDistance: Math.min(1, palm * 2), pinchOpen: this.maxRatio, pinchClosed: this.minRatio, stability: Math.max(0, 1 - jitter * 8), recommendedPinch: settingFromCloseRatio(closeRatio) };

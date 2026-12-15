@@ -53,7 +53,7 @@ function Spells({ sel, setSel }: { sel: SpellId; setSel: (s: SpellId) => void })
           <dl className="stats">
             <div><dt>Casts</dt><dd>{rec.casts}</dd></div>
             <div><dt>Best accuracy</dt><dd>{rec.bestAccuracy}%</dd></div>
-            <div><dt>Best hit</dt><dd>{rec.bestPower || '—'}</dd></div>
+            <div><dt>Best hit</dt><dd>{rec.bestPower || '-'}</dd></div>
             <div><dt>Weakness hits</dt><dd>{rec.effectiveHits}</dd></div>
             <div><dt>Mastery</dt><dd><strong>{rank}</strong></dd></div>
           </dl>

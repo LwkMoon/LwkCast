@@ -5,7 +5,6 @@ import { HandStrokeProcessor, defaultHandConfig } from './HandStrokeProcessor';
 import type { CursorSample, InputAdapter, InputHandlers, TrackingState, TrackingStatus, Viewport } from './types';
 
 export interface CameraSettings {
-  previewVisible: boolean;
   showSkeleton: boolean;
   sensitivity: number;
   pinchThreshold: number;
@@ -62,6 +61,7 @@ export class WebcamInput implements InputAdapter {
   onFrame(cb: (f: FrameInfo) => void): () => void { this.frameCbs.add(cb); return () => this.frameCbs.delete(cb); }
   setHandlers(h: InputHandlers): void { this.processor.setHandlers(h); }
   getCursor(): CursorSample { return this.processor.cursor; }
+  isPinching(): boolean { return this.processor.pinching; }
 
   /** Re-read settings and viewport (called when the player changes settings or the window resizes). */
   refresh(): void {
@@ -132,7 +132,7 @@ export class WebcamInput implements InputAdapter {
       this.everSawHand = true;
       if (this.state !== 'tracking') this.setState('tracking', 'Hand tracked');
     } else if (!this.processor.handVisible && this.state === 'tracking') {
-      this.setState('lost', 'Hand lost — bring it back into view');
+      this.setState('lost', 'Hand lost: bring it back into view');
     } else if (!this.everSawHand && this.state === 'searching') {
       this.message = 'Show your hand to the camera';
     }

@@ -29,7 +29,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app { position: fixed; inset: 0; }
 .stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(120% 90% at 50% 110%, #1b1f55 0%, #0a0f2e 45%, #050816 100%); }
 .stage__bg, .stage__fx { position: absolute; inset: 0; display: block; }
-.stage__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); pointer-events: none; }
+.stage__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .001; pointer-events: none; } /* feeds tracking only, never shown */
+.stage__hand { position: absolute; z-index: 5; right: max(12px, var(--safe-r)); bottom: calc(18% + 10px); width: clamp(104px, 13vw, 156px); aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(160, 230, 255, .28); background: rgba(6, 9, 23, .62); pointer-events: none; }
+.stage__hand[hidden] { display: none; }
+/* toasts step aside so they never cover the hand panel */
+body:has(.stage__hand:not([hidden])) .toasts { right: calc(max(12px, var(--safe-r)) + clamp(104px, 13vw, 156px) + 10px); }
 .stage__tint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(5, 8, 22, .5), rgba(5, 8, 22, .1) 38%, rgba(5, 8, 22, .55)); }
 .stage[data-active="false"] .stage__fx { opacity: .55; }
 .screen { position: absolute; inset: 0; z-index: 10; overflow-y: auto; overflow-x: hidden; padding: max(16px, var(--safe-t)) max(16px, var(--safe-r)) max(16px, var(--safe-b)) max(16px, var(--safe-l)); outline: none; }
@@ -66,10 +70,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu__nav .btn { min-height: clamp(44px, 5.8vh, 52px); font-size: 1.05rem; }
 .menu__loading { min-height: 1.4em; margin-top: -8px; color: var(--gold); font-weight: 600; }
 .menu__loading:empty { min-height: 0; height: 0; margin: 0; } /* stays in the DOM as a live region, takes no space when idle */
+.menu__difficulty { display: grid; justify-items: center; gap: 6px; }
+.menu__diff { display: flex; gap: 6px; justify-content: center; } .menu__diff .seg__b { min-width: 92px; }
+.menu__diff-blurb { margin: 0; font-size: .85rem; color: var(--muted); text-align: center; max-width: 34rem; }
+.chip--easy { border-color: rgba(120, 220, 160, .5); color: #9fe8bf; } .chip--hard { border-color: rgba(255, 110, 130, .55); color: #ff9aa9; }
 .menu__input { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .menu__foot { color: var(--muted); font-size: .9rem; display: flex; gap: 8px; align-items: center; }
 .wordmark { position: relative; display: grid; place-items: center; color: var(--gold); }
-.wordmark--lg { --ring: max(150px, min(70vw, 30vh, 300px)); width: var(--ring); aspect-ratio: 1; }
+.wordmark--lg { --ring: max(120px, min(70vw, 21vh, 300px)); width: var(--ring); aspect-ratio: 1; }
 .wordmark--lg .wordmark__text { font-size: calc(var(--ring) * 0.125); } /* sized from the ring, so the name always fits inside it */
 .wordmark--sm { width: 90px; aspect-ratio: 1; }
 .wordmark__ring { position: absolute; inset: 0; animation: spin 90s linear infinite; filter: drop-shadow(0 0 10px rgba(217, 188, 107, .35)); }
@@ -209,6 +217,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .check { grid-template-columns: 30px 1fr; } .check__m { grid-column: 2; } .results__grid { grid-template-columns: 1fr 1fr; }
   .practice { grid-template-rows: auto auto 1fr; } .practice__result { align-self: end; } .cam-badge__sub { display: none; } .toasts { bottom: calc(max(12px, var(--safe-b)) + 170px); }
 }
+@media (max-height: 820px) { .menu__diff-blurb { display: none; } }
 @media (max-height: 700px) { .menu__title { display: none; } .menu__tagline { font-size: .95rem; } .menu { padding: 0; } }
 @media (max-height: 620px) { .menu__tagline { display: none; } }
 @media (max-height: 520px) and (orientation: landscape) { .hud__center { top: 18%; } .tutorial { display: none; } .menu { gap: 10px; } .wordmark--lg { width: 130px; } .menu__title { font: 600 .85rem var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }

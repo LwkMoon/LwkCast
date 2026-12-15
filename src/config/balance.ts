@@ -105,3 +105,43 @@ export const WAVE = {
   maxDuration: 45,
   startNextWhenRemainingAtMost: 1,
 } as const;
+
+/* ---------------- difficulty ---------------- */
+export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export interface DifficultyProfile {
+  label: string;
+  blurb: string;
+  /** Multipliers on the medium baseline. */
+  enemyHp: number;
+  enemySpeed: number;
+  /** Speed of enemy shots (Channeler bolts, Warden barrage). */
+  hostileSpeed: number;
+  spellDamage: number;
+  manaRegen: number;
+  score: number;
+  /**
+   * How close a drawing must be to a glyph before it casts. `qualityFloor` is the accuracy % shown to the player;
+   * `maxScore` is the loosest template distance accepted; `minMargin` is how clearly it must beat the runner-up.
+   */
+  recognizer: { qualityFloor: number; maxScore: number; minMargin: number };
+}
+
+export const DIFFICULTY: Record<Difficulty, DifficultyProfile> = {
+  easy: {
+    label: 'Easy', blurb: 'Weaker, slower enemies. Stronger spells. Rough drawings still cast.',
+    enemyHp: 0.7, enemySpeed: 0.75, hostileSpeed: 0.75, spellDamage: 1.3, manaRegen: 1.25, score: 0.75,
+    recognizer: { qualityFloor: 38, maxScore: 0.19, minMargin: 0.04 },
+  },
+  medium: {
+    label: 'Medium', blurb: 'The intended balance. Reasonably clean drawings cast.',
+    enemyHp: 1, enemySpeed: 1, hostileSpeed: 1, spellDamage: 1, manaRegen: 1, score: 1,
+    recognizer: { qualityFloor: 55, maxScore: 0.14, minMargin: 0.05 },
+  },
+  hard: {
+    label: 'Hard', blurb: 'Tougher, faster enemies. Weaker spells. Only precise drawings cast.',
+    enemyHp: 1.35, enemySpeed: 1.3, hostileSpeed: 1.25, spellDamage: 0.8, manaRegen: 0.85, score: 1.5,
+    recognizer: { qualityFloor: 72, maxScore: 0.1, minMargin: 0.06 },
+  },
+};

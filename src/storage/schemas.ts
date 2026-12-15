@@ -1,6 +1,7 @@
 import { COSMETIC_BY_ID, DEFAULT_SELECTION, type SelectionKind, type SpellRecord, type Stats } from '@/config/progression';
 import { SPELL_IDS, type SpellId } from '@/config/spells';
 import type { InputMode } from '@/input/types';
+import { DIFFICULTIES, type Difficulty } from '@/config/balance';
 
 export const PROGRESS_KEY = 'lwkcast:progress';
 export const SETTINGS_KEY = 'lwkcast:settings';
@@ -35,9 +36,9 @@ export interface CalibrationResult {
 export interface SettingsSave {
   version: number;
   inputMode: InputMode;
+  difficulty: Difficulty;
   camera: {
-    previewVisible: boolean;
-    previewDim: number; // 0..1 darkness overlay
+    /** Small hand-skeleton panel in the corner (the camera image itself is never shown). */
     showSkeleton: boolean;
     sensitivity: number; // 0..1
     pinchThreshold: number; // 0..1 -> ratio of thumb-index distance to palm size
@@ -67,7 +68,8 @@ export const defaultProgress = (): ProgressSave => ({
 export const defaultSettings = (isTouchDevice = false): SettingsSave => ({
   version: SAVE_VERSION,
   inputMode: isTouchDevice ? 'touch' : 'mouse',
-  camera: { previewVisible: true, previewDim: 0.35, showSkeleton: true, sensitivity: 0.5, pinchThreshold: 0.5, smoothing: 0.5 },
+  difficulty: 'medium',
+  camera: { showSkeleton: true, sensitivity: 0.5, pinchThreshold: 0.5, smoothing: 0.5 },
   audio: { volume: 0.7, muted: false },
   graphics: { quality: 'auto', motion: 'system', showDiagnostics: false },
   developer: { enabled: false },
@@ -130,8 +132,8 @@ export function sanitizeSettings(raw: unknown, touch = false): SettingsSave {
   return {
     version: SAVE_VERSION,
     inputMode: oneOf(raw.inputMode, ['webcam', 'mouse', 'touch'] as const, d.inputMode),
+    difficulty: oneOf(raw.difficulty, DIFFICULTIES, d.difficulty),
     camera: {
-      previewVisible: bool(c.previewVisible, d.camera.previewVisible), previewDim: num(c.previewDim, d.camera.previewDim, 0, 0.9),
       showSkeleton: bool(c.showSkeleton, d.camera.showSkeleton), sensitivity: num(c.sensitivity, d.camera.sensitivity, 0, 1),
       pinchThreshold: num(c.pinchThreshold, d.camera.pinchThreshold, 0, 1), smoothing: num(c.smoothing, d.camera.smoothing, 0, 1),
     },

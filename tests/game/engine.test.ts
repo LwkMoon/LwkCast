@@ -367,3 +367,24 @@ describe('cast wind-up', () => {
     expect(g.bolts[0]).toMatchObject({ fromX: 0.3, fromY: 0.7 }); expect(g.bolts[0]!.t).toBeCloseTo(-CAST_WINDUP, 6);
   });
 });
+
+describe('difficulty', () => {
+  const at = (difficulty: 'easy' | 'medium' | 'hard') => { const g = new GameEngine({ seed: 1, aspect: 1, difficulty }); g.start(); quiet(g); return g; };
+  it('defaults to medium, which is the unmodified baseline', () => {
+    const g = new GameEngine({ seed: 1 }); expect(g.difficulty).toBe('medium');
+    quiet(g); g.start(); const e = put(g, 'hollow', 'fire'); expect(e.maxHp).toBe(ENEMY_BALANCE.hollow.hp);
+  });
+  it('easy enemies have less health and walk slower; hard ones more and faster', () => {
+    const hp = (d: 'easy' | 'medium' | 'hard') => put(at(d), 'hollow', 'fire').maxHp;
+    expect(hp('easy')).toBeLessThan(hp('medium')); expect(hp('hard')).toBeGreaterThan(hp('medium'));
+    const travel = (d: 'easy' | 'medium' | 'hard') => { const g = at(d); const e = put(g, 'hollow', 'fire', 0.5, 0.3); run(g, 2); return e.y - 0.3; };
+    expect(travel('easy')).toBeLessThan(travel('medium')); expect(travel('hard')).toBeGreaterThan(travel('medium'));
+  });
+  it('the same spell hits harder on easy and softer on hard', () => {
+    const dmg = (d: 'easy' | 'medium' | 'hard') => { const g = at(d); const e = put(g, 'hollow', 'water'); e.hp = e.maxHp = 1000; g.cast({ spell: 'cinder', quality: 80 }); run(g, 1.5); return 1000 - e.hp; };
+    expect(dmg('easy')).toBeGreaterThan(dmg('medium')); expect(dmg('hard')).toBeLessThan(dmg('medium'));
+  });
+  it('mana regenerates faster on easy and slower on hard', () => {
+    expect(at('easy').mana.regen).toBeGreaterThan(at('medium').mana.regen); expect(at('hard').mana.regen).toBeLessThan(at('medium').mana.regen);
+  });
+});

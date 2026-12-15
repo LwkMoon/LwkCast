@@ -1,4 +1,4 @@
-import type { EnemyKind } from '@/config/balance';
+import type { DifficultyProfile, EnemyKind } from '@/config/balance';
 import type { DamageElement } from '@/config/spells';
 import type { ComboSystem } from './ComboSystem';
 import type { ManaSystem } from './ManaSystem';
@@ -28,6 +28,8 @@ export interface Sim {
   combo: ComboSystem;
   scoring: ScoringSystem;
   stats: SessionStats;
+  /** Difficulty multipliers for this session (all 1 on medium). */
+  mods: DifficultyProfile;
   emit(e: GameEvent): void;
   nextId(): number;
   /** Strike the ward. Ends the session at zero. */

@@ -40,7 +40,7 @@ export function defeat(sim: Sim, e: Enemy): void {
 
 export function damageEnemy(sim: Sim, e: Enemy, spell: ElementalSpell, quality: number, factor = 1): void {
   if (e.dead) return;
-  const power = powerFromQuality(quality);
+  const power = powerFromQuality(quality) * sim.mods.spellDamage;
   const res = computeDamage({ spell, power, enemy: e, auraActive: auraActive(sim, e), factor });
   const m = mult(sim);
   let kill = false;
@@ -139,7 +139,7 @@ export function updateEnemies(sim: Sim, dt: number): void {
 
     if (e.kind === 'channeler') { updateChanneler(sim, e, dt, adt); continue; }
 
-    e.y += ENEMY_BALANCE[e.kind].speed * adt;
+    e.y += ENEMY_BALANCE[e.kind].speed * sim.mods.enemySpeed * adt;
     if (e.y >= WARD_Y) {
       e.dead = true;
       sim.hitWard(e.kind);
@@ -150,7 +150,7 @@ export function updateEnemies(sim: Sim, dt: number): void {
 function updateChanneler(sim: Sim, e: Enemy, dt: number, adt: number): void {
   switch (e.mode) {
     case 'advance':
-      e.y += ENEMY_BALANCE.channeler.speed * adt;
+      e.y += ENEMY_BALANCE.channeler.speed * sim.mods.enemySpeed * adt;
       if (e.y >= CHANNELER.stopY) {
         e.y = CHANNELER.stopY;
         e.mode = 'channel';
@@ -185,8 +185,9 @@ export function updateHostiles(sim: Sim, dt: number): void {
   for (let i = sim.hostiles.length - 1; i >= 0; i--) {
     const h = sim.hostiles[i]!;
     if (h.delay > 0) { h.delay -= dt; continue; }
-    h.x = Math.min(1, Math.max(0, h.x + (h.vx * dt) / sim.aspect));
-    h.y += h.vy * dt;
+    const k = sim.mods.hostileSpeed;
+    h.x = Math.min(1, Math.max(0, h.x + (h.vx * k * dt) / sim.aspect));
+    h.y += h.vy * k * dt;
     if (h.y >= WARD_Y) {
       sim.hostiles.splice(i, 1);
       sim.hitWard('projectile');

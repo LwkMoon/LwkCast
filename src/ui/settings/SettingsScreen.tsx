@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { isCameraLive, useServices, useSettings, useTracking } from '@/app/ServicesContext';
 import type { InputMode } from '@/input/types';
+import { DIFFICULTIES, DIFFICULTY, type Difficulty } from '@/config/balance';
 import { Button, Modal } from '@/ui/components/common';
 import { Choice, Section, Slider, Switch } from './controls';
 
@@ -48,12 +49,14 @@ export function SettingsScreen({ onBack, onCalibrate }: { onBack: () => void; on
       </Section>
 
       <Section title="Camera & tracking">
-        <Switch label="Show camera preview" checked={s.camera.previewVisible} onChange={(v) => set((x) => { x.camera.previewVisible = v; })} hint="Hiding it does not stop tracking." />
-        <Slider label="Dim camera preview" value={s.camera.previewDim} min={0} max={0.9} onChange={(v) => set((x) => { x.camera.previewDim = v; })} format={pct} />
-        <Switch label="Show hand skeleton" checked={s.camera.showSkeleton} onChange={(v) => set((x) => { x.camera.showSkeleton = v; })} />
+        <Switch label="Show hand skeleton" checked={s.camera.showSkeleton} onChange={(v) => set((x) => { x.camera.showSkeleton = v; })} hint="A small panel in the corner. Your camera image is never shown." />
         <Slider label="Tracking sensitivity" value={s.camera.sensitivity} onChange={(v) => set((x) => { x.camera.sensitivity = v; })} format={pct} hint="Higher: small hand movements reach further." />
-        <Slider label="Pinch threshold" value={s.camera.pinchThreshold} onChange={(v) => set((x) => { x.camera.pinchThreshold = v; })} format={pct} hint="Higher: the pinch registers from further apart." />
-        <Slider label="Drawing smoothing" value={s.camera.smoothing} onChange={(v) => set((x) => { x.camera.smoothing = v; })} format={pct} hint="Higher: steadier line, slightly more lag." />
+        <Slider label="Pinch threshold" value={s.camera.pinchThreshold} onChange={(v) => set((x) => { x.camera.pinchThreshold = v; })} format={pct} hint="Higher: the pinch registers from further apart. Lower: fingers must really touch." />
+        <Slider label="Drawing smoothing" value={s.camera.smoothing} onChange={(v) => set((x) => { x.camera.smoothing = v; })} format={pct} hint="Higher: ignores more hand tremor, slightly more lag." />
+      </Section>
+
+      <Section title="Gameplay">
+        <Choice<Difficulty> label="Difficulty" value={s.difficulty} onChange={(d) => set((x) => { x.difficulty = d; })} options={DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY[d].label }))} hint={DIFFICULTY[s.difficulty].blurb} />
       </Section>
 
       <Section title="Audio">

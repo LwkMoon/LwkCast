@@ -1,4 +1,5 @@
-import { useBegin, useHud, useProgress, useRoute, useSettings } from '@/app/ServicesContext';
+import { useBegin, useHud, useProgress, useRoute, useServices, useSettings } from '@/app/ServicesContext';
+import { DIFFICULTIES, DIFFICULTY } from '@/config/balance';
 import { COSMETIC_BY_ID } from '@/config/progression';
 import { Button, Wordmark } from '@/ui/components/common';
 
@@ -11,6 +12,7 @@ export function MainMenu() {
   const progress = useProgress();
   const hud = useHud();
   const busy = !!hud.loading;
+  const { save } = useServices();
   return (
     <div className="menu">
       <header className="menu__hero">
@@ -24,6 +26,14 @@ export function MainMenu() {
         <Button onClick={() => go('grimoire')}>Grimoire</Button>
         <Button onClick={() => go('settings')}>Settings</Button>
       </nav>
+      <div className="menu__difficulty">
+        <div className="menu__diff" role="radiogroup" aria-label="Difficulty">
+          {DIFFICULTIES.map((d) => (
+            <button key={d} role="radio" aria-checked={settings.difficulty === d} className={`seg__b ${settings.difficulty === d ? 'is-on' : ''}`} onClick={() => save.updateSettings((s) => { s.difficulty = d; })} title={DIFFICULTY[d].blurb}>{DIFFICULTY[d].label}</button>
+          ))}
+        </div>
+        <p className="menu__diff-blurb">{DIFFICULTY[settings.difficulty].blurb}</p>
+      </div>
       <p className="menu__loading" role="status" aria-live="polite">{hud.loading ?? ''}</p>
       <p className="menu__input">
         <span className="chip" title="Change in Settings">Input · {MODE_LABEL[settings.inputMode]}</span>

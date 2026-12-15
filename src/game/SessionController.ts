@@ -2,9 +2,9 @@ import type { AudioEngine } from '@/audio/AudioEngine';
 import { soundsForEvent } from '@/audio/gameAudio';
 import { COSMETIC_BY_ID, type Cosmetic } from '@/config/progression';
 import { SPELLS, SPELL_FOR_ELEMENT, type SpellId } from '@/config/spells';
-import { WARDEN } from '@/config/balance';
+import { DIFFICULTY, WARDEN, type Difficulty } from '@/config/balance';
 import type { Stroke, StrokePoint } from '@/input/types';
-import type { StrokeRecognizer } from '@/recognizer/StrokeRecognizer';
+import { StrokeRecognizer } from '@/recognizer/StrokeRecognizer';
 import type { QualityGrade, RecognitionResult } from '@/recognizer/types';
 import type { SaveManager } from '@/storage/SaveManager';
 import { GameEngine } from './GameEngine';
@@ -30,6 +30,7 @@ export interface Results { summary: SessionSummary; newRecordScore: boolean; new
 export interface HudState {
   mode: SessionMode | null;
   phase: SessionPhase;
+  difficulty: Difficulty;
   score: number; wave: number; ward: number;
   mana: number; manaMax: number;
   combo: number; comboRemaining: number;
@@ -92,6 +93,7 @@ export class SessionController {
   private lastResult: RecognitionResult | null = null;
   private tutorialRun = false;
   private loadingText: string | null = null;
+  private strictness = new Map<Difficulty, StrokeRecognizer>();
 
   constructor(private deps: SessionDeps) { this.hud = this.build(); }
 
@@ -108,12 +110,23 @@ export class SessionController {
   getPracticeTarget(): SpellId { return this.practice.target; }
   getGhost(): SpellId | null { return this.mode === 'practice' && this.practice.guide ? this.practice.target : null; }
 
+  /** The chosen difficulty (a Rift run keeps the one it started with). */
+  private get difficulty(): Difficulty { return this.engine?.difficulty ?? this.deps.save.getSettings().difficulty ?? 'medium'; }
+
+  /** Medium uses the shared recognizer as is; easy and hard use the same templates with looser or stricter cut-offs. */
+  private recognizerFor(d: Difficulty): StrokeRecognizer {
+    if (d === 'medium') return this.deps.recognizer;
+    let r = this.strictness.get(d);
+    if (!r) { r = new StrokeRecognizer({ ...this.deps.recognizer.config, ...DIFFICULTY[d].recognizer }); this.strictness.set(d, r); }
+    return r;
+  }
+
   /* ---------- lifecycle ---------- */
   startRift(opts: { seed?: number } = {}): void {
     this.teardown();
     this.mode = 'rift';
     this.tutorialRun = !this.deps.save.getProgress().tutorialDone;
-    const engine = new GameEngine({ aspect: this.deps.getAspect(), tutorial: this.tutorialRun, ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
+    const engine = new GameEngine({ aspect: this.deps.getAspect(), tutorial: this.tutorialRun, difficulty: this.deps.save.getSettings().difficulty ?? 'medium', ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
     this.engine = engine;
     this.unsubEngine = engine.on((e) => this.onEngineEvent(e));
     this.recorded = false; this.results = null; this.attempt = null; this.banner = null; this.feedback = null; // toasts are kept: a camera-fallback notice may have been posted just before the session started
@@ -176,7 +189,7 @@ export class SessionController {
   submitStroke(stroke: Stroke): RecognitionResult | null {
     if (this.phase !== 'playing' || !this.mode) return null;
     this.lastStroke = stroke;
-    const rec = this.deps.recognizer.recognize(stroke);
+    const rec = this.recognizerFor(this.difficulty).recognize(stroke);
     this.lastResult = rec;
     const view: AttemptView = { status: rec.status, ...(rec.spell ? { spell: rec.spell } : {}), ...(rec.bestGuess ? { bestGuess: rec.bestGuess } : {}), quality: rec.quality, grade: rec.grade, confidence: rec.confidence, ...(rec.reason ? { reason: rec.reason } : {}) };
     const renderer = this.deps.renderer();
@@ -298,7 +311,7 @@ export class SessionController {
     const boss = g?.enemies.find((e) => e.kind === 'warden' && !e.dead);
     const maxSeal = boss?.boss ? WARDEN.sealHp * (1 + 0.3 * (boss.boss.tier - 1)) : 1;
     return {
-      mode: this.mode, phase: this.phase,
+      mode: this.mode, phase: this.phase, difficulty: this.difficulty,
       score: g?.scoring.score ?? 0, wave: g?.wave ?? 0, ward: g?.ward ?? 3,
       mana: g?.mana.value ?? 100, manaMax: g?.mana.max ?? 100,
       combo: g?.combo.multiplier ?? 1, comboRemaining: g && g.combo.chain > 0 ? g.combo.remaining(g.time) / 4 : 0,

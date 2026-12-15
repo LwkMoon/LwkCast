@@ -63,7 +63,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   null: {
     id: 'null', index: 5, name: 'Null', element: 'antimagic', symbol: 'X-glyph', drawHint: 'Draw the Null glyph: ↘ then ← then ↗ in one stroke',
     color: '#cdb8ff', elementMark: '✕', role: 'Counterspell',
-    description: 'A silencing sigil. It deals no damage — it unmakes hostile magic.',
+    description: 'A silencing sigil. It deals no damage; it unmakes hostile magic.',
     casting: 'Interrupts charging Channelers, erases hostile projectiles and strips Bulwark wards.', cost: 32,
   },
 };

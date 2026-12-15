@@ -32,7 +32,7 @@ export interface DamageResult {
 /**
  * The single place damage rules live. Order of application:
  *   1. base × power × falloff
- *   2. elemental table (effective ×2, resisted ×0.55) — or the seal's own element rule for a sealed Warden
+ *   2. elemental table (effective ×2, resisted ×0.55), or the seal's own element rule for a sealed Warden
  *   3. situational modifiers (aura reduction, silenced/staggered exposure, Warden opening)
  *   4. ward / seal absorption (damage goes to the barrier, not health)
  */

@@ -150,18 +150,20 @@ test('privacy statement is shown verbatim and describes the real behaviour', asy
   await expect(page.locator('body')).toContainText('only after you press a button');
 });
 
-test('layering: the effects canvas is transparent and the video sits beneath it, mirrored', async ({ page }) => {
+test('layering: the effects canvas is transparent, the camera image is never shown, the hand panel sits on top', async ({ page }) => {
   await page.goto('/'); await page.getByRole('button', { name: 'Practice Chamber' }).click();
   const info = await page.evaluate(() => {
     const fx = document.querySelector('.stage__fx') as HTMLCanvasElement; const ctx = fx.getContext('2d')!;
     const px = ctx.getImageData(5, 5, 1, 1).data; const mid = ctx.getImageData(fx.width >> 1, 4, 1, 1).data;
     const kids = [...document.querySelector('.stage')!.children].map((c) => c.className);
     const v = document.querySelector('.stage__video') as HTMLVideoElement;
-    return { cornerAlpha: px[3], topAlpha: mid[3], order: kids, transform: getComputedStyle(v).transform, fit: getComputedStyle(v).objectFit, playsInline: v.playsInline, muted: v.muted };
+    const hand = document.querySelector('.stage__hand') as HTMLCanvasElement;
+    return { cornerAlpha: px[3], topAlpha: mid[3], order: kids, opacity: Number(getComputedStyle(v).opacity), playsInline: v.playsInline, muted: v.muted, handHidden: hand.hidden };
   });
   expect(info.cornerAlpha).toBe(0); expect(info.topAlpha).toBe(0);
-  expect(info.order).toEqual(['stage__bg', 'stage__video', 'stage__tint', 'stage__fx']);
-  expect(info.transform).toBe('matrix(-1, 0, 0, 1, 0, 0)'); expect(info.fit).toBe('cover'); expect(info.playsInline && info.muted).toBe(true);
+  expect(info.order).toEqual(['stage__bg', 'stage__video', 'stage__tint', 'stage__fx', 'stage__hand']);
+  expect(info.opacity).toBeLessThan(0.01); expect(info.playsInline && info.muted).toBe(true);
+  expect(info.handHidden).toBe(true); // no camera running: no hand panel
 });
 
 test('quality setting changes the particle budget; reduced motion removes decorative animation', async ({ page }) => {
