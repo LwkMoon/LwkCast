@@ -2,6 +2,8 @@
 
 **Your hand draws the magic. Your drawing determines the spell. Your spell changes the world.**
 
+**Play now: [lwkcast.vercel.app](https://lwkcast.vercel.app)** (webcam, mouse or touch)
+
 LwkCast is a browser fantasy action game. Pinch your thumb and index finger in front of your webcam and draw a symbol in the air: a triangle, a spiral, an S, a square, a zigzag, or the single-stroke Null glyph. The game recognises it, grades how cleanly you drew it, turns your stroke into an animated magic circle and casts the spell at the enemies marching on your ward.
 
 It also plays with a mouse or a touchscreen. All three inputs go through one shared stroke pipeline.

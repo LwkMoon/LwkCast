@@ -29,7 +29,7 @@ export function MainMenu() {
       <div className="menu__difficulty">
         <div className="menu__diff" role="radiogroup" aria-label="Difficulty">
           {DIFFICULTIES.map((d) => (
-            <button key={d} role="radio" aria-checked={settings.difficulty === d} className={`seg__b ${settings.difficulty === d ? 'is-on' : ''}`} onClick={() => save.updateSettings((s) => { s.difficulty = d; })} title={DIFFICULTY[d].blurb}>{DIFFICULTY[d].label}</button>
+            <button key={d} role="radio" aria-checked={settings.difficulty === d} className={`seg__b ${settings.difficulty === d ? 'is-on' : ''}`} onClick={() => save.updateSettings((s) => { s.difficulty = d; })}>{DIFFICULTY[d].label}</button>
           ))}
         </div>
         <p className="menu__diff-blurb">{DIFFICULTY[settings.difficulty].blurb}</p>
